@@ -12,7 +12,7 @@ import Mission from "../Mission/Mission.jsx";
 import Features from "../Features/Features.jsx";
 import Values from "../Values/Values.jsx";
 import HowItWorks from "../HowItWorks/HowItWorks.jsx";
-import WhyChooseUs from "../WhyChooseUs/WhyChooseUs.jsx";
+import Reseller from "../Reseller/Reseller.jsx";
 import { Lang } from "../../lang.jsx";
 
 export default function Home() {
@@ -113,18 +113,19 @@ export default function Home() {
                         __html: langValue["heroText"],
                       }}
                     ></p>
-                    <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                    <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
                       <a
                         href="#how-it-works"
-                        class="px-8 py-4 bg-gradient-to-r from-[#0066CC] to-[#1CF1FF] text-white rounded-full font-semibold text-lg hover:shadow-lg hover:shadow-[#1CF1FF]/50 transition-all duration-300 whitespace-nowrap cursor-pointer"
+                        className="px-8 py-4 bg-gradient-to-r from-[#0066CC] to-[#1CF1FF] text-white rounded-full font-semibold text-lg hover:shadow-lg hover:shadow-[#1CF1FF]/50 transition-all duration-300 whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
                       >
                         Get Started Now
                       </a>
                       <a
                         href="#reseller"
-                        class="px-8 py-4 bg-white/10 backdrop-blur-sm text-white rounded-full font-semibold text-lg border-2 border-white/20 hover:bg-white/20 hover:border-[#1CF1FF] transition-all duration-300 whitespace-nowrap cursor-pointer"
+                        className="inline-flex items-center gap-2 px-8 py-4 bg-white/10 backdrop-blur-sm text-white rounded-full font-semibold text-lg border-2 border-[#1CF1FF]/60 hover:bg-white/20 hover:border-[#1CF1FF] transition-all duration-300 whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
                       >
-                        Become a Reseller
+                        <i className="ri-store-2-line" aria-hidden="true"></i>
+                        {langValue["becomeReseller"]}
                       </a>
                     </div>
                   </div>
@@ -150,7 +151,7 @@ export default function Home() {
           <Values />
           <Features />
           <HowItWorks />
-          <WhyChooseUs />
+          <Reseller />
           <Contact />
         </>
       )}

@@ -1,96 +1,101 @@
-import React from "react";
+import { useEffect } from "react";
+import { useLanguage } from "../../contexts/LanguageContext";
+import ResellerApplicationForm from "./ResellerApplicationForm";
 
-function Reseller() {
+const BENEFITS = [
+  { icon: "ri-shield-check-line", title: "resellerBenefitOfficial", desc: "resellerBenefitOfficialDesc" },
+  { icon: "ri-tv-2-line", title: "resellerBenefitActivate", desc: "resellerBenefitActivateDesc" },
+  { icon: "ri-dashboard-3-line", title: "resellerBenefitManage", desc: "resellerBenefitManageDesc" },
+  { icon: "ri-price-tag-3-line", title: "whyChooseUsPricing", desc: "whyChooseUsPricingDesc" },
+  { icon: "ri-customer-service-2-line", title: "resellerBenefitSupport", desc: "resellerBenefitSupportDesc" },
+];
+
+const STEPS = [
+  { title: "resellerStep1", desc: "resellerStep1Desc" },
+  { title: "resellerStep2", desc: "resellerStep2Desc" },
+  { title: "resellerStep3", desc: "resellerStep3Desc" },
+];
+
+// Deep links (/#reseller, /#reseller-form) arrive while the home page loader is still
+// showing, so the browser cannot jump to the anchor itself. Scroll once we are mounted.
+function useScrollToHash() {
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (id !== "reseller" && id !== "reseller-form") return;
+    const el = document.getElementById(id);
+    if (el) requestAnimationFrame(() => el.scrollIntoView({ block: "start" }));
+  }, []);
+}
+
+export default function Reseller() {
+  const { langValue: t } = useLanguage();
+  useScrollToHash();
+
   return (
-    <section id="reseller" class="py-24 relative overflow-hidden">
-      <div
-        class="absolute inset-0 z-0"
-        style='background-image: url("https://readdy.ai/api/search-image?query=Professional%20business%20partnership%20concept%20with%20flowing%20blue%20cyan%20digital%20network%20connections%20and%20growth%20charts%20in%20modern%20dark%20background%20representing%20reseller%20opportunities%20and%20business%20success%20clean%20minimalist%20design&amp;width=1920&amp;height=1080&amp;seq=reseller-bg-001&amp;orientation=landscape"); background-size: cover; background-position: center center; background-attachment: fixed;'
-      >
-        <div class="absolute inset-0 bg-gradient-to-b from-[#0a0e1a]/90 via-[#0a0e1a]/95 to-[#0a0e1a]"></div>
-      </div>
-      <div class="container mx-auto px-6 relative z-10">
-        <div class="max-w-6xl mx-auto">
-          <div class="text-center mb-16">
-            <h2 class="text-4xl md:text-5xl font-bold text-white mb-6">
-              Become a Reseller
+    <section id="reseller" aria-labelledby="reseller-title" className="relative scroll-mt-20 border-t border-white/5 py-20 lg:py-28">
+      <div className="mx-auto w-full max-w-7xl 2xl:max-w-[96rem] px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-14 xl:gap-20">
+          {/* Pitch */}
+          <div className="lg:col-span-5">
+            <p className="text-sm 2xl:text-base font-bold uppercase tracking-[0.18em] text-[#1CF1FF]">
+              {t.resellerEyebrow}
+            </p>
+            <h2 id="reseller-title" className="mt-3 text-3xl sm:text-4xl lg:text-[2.75rem] 2xl:text-6xl font-bold leading-tight text-white">
+              {t.resellerTitle}
             </h2>
-            <p class="text-2xl text-white/90 mb-4">
-              Grow your business with Servo Player
-            </p>
-            <p class="text-xl text-white/70">
-              Join our reseller program and gain access to:
-            </p>
+            <p className="mt-5 text-lg 2xl:text-xl leading-relaxed text-white/75">{t.resellerLead}</p>
+
+            <a
+              href="#reseller-form"
+              className="mt-7 inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#0066CC] to-[#1CF1FF] px-6 py-3 font-bold text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white lg:hidden"
+            >
+              {t.resellerApplyNow}
+              <i className="ri-arrow-down-line" aria-hidden="true"></i>
+            </a>
+
+            <ul className="mt-10 divide-y divide-white/10 border-y border-white/10">
+              {BENEFITS.map(({ icon, title, desc }) => (
+                <li key={title} className="flex gap-4 py-4">
+                  <span className="mt-0.5 flex h-10 w-10 2xl:h-12 2xl:w-12 flex-shrink-0 items-center justify-center rounded-lg bg-[#1CF1FF]/10 text-[#1CF1FF]">
+                    <i className={`${icon} text-xl 2xl:text-2xl`} aria-hidden="true"></i>
+                  </span>
+                  <div>
+                    <h3 className="font-semibold text-white 2xl:text-lg">{t[title]}</h3>
+                    <p className="mt-0.5 text-sm 2xl:text-base leading-relaxed text-white/65">{t[desc]}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+
+            <h3 className="mt-10 text-sm 2xl:text-base font-bold uppercase tracking-[0.18em] text-white/60">
+              {t.resellerStepsTitle}
+            </h3>
+            <ol className="mt-5 space-y-5">
+              {STEPS.map(({ title, desc }, index) => (
+                <li key={title} className="flex gap-4">
+                  <span className="flex h-8 w-8 2xl:h-10 2xl:w-10 flex-shrink-0 items-center justify-center rounded-full border border-[#1CF1FF]/50 text-sm 2xl:text-base font-bold text-[#1CF1FF]">
+                    {index + 1}
+                  </span>
+                  <div>
+                    <p className="font-semibold text-white 2xl:text-lg">{t[title]}</p>
+                    <p className="mt-0.5 text-sm 2xl:text-base leading-relaxed text-white/65">{t[desc]}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
           </div>
-          <div class="grid md:grid-cols-2 gap-6 mb-12">
-            <div class="bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-md rounded-2xl p-8 border border-white/20 hover:border-[#1CF1FF] transition-all duration-300 group cursor-pointer">
-              <div class="flex items-start gap-6">
-                <div class="flex-shrink-0 w-16 h-16 rounded-xl bg-gradient-to-br from-[#0066CC] to-[#1CF1FF] flex items-center justify-center group-hover:shadow-lg group-hover:shadow-[#1CF1FF]/50 transition-all duration-300">
-                  <i class="ri-dashboard-line text-3xl text-white"></i>
-                </div>
-                <div>
-                  <h3 class="text-xl font-bold text-white mb-2">
-                    Powerful Dashboard
-                  </h3>
-                  <p class="text-white/70">
-                    A powerful, easy-to-use reseller dashboard
-                  </p>
-                </div>
-              </div>
+
+          {/* Application */}
+          <div className="lg:col-span-7">
+            <div
+              id="reseller-form"
+              className="scroll-mt-24 rounded-2xl border border-white/10 bg-[#0f1424] p-5 sm:p-8 2xl:p-10 shadow-2xl shadow-black/30"
+            >
+              <ResellerApplicationForm />
             </div>
-            <div class="bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-md rounded-2xl p-8 border border-white/20 hover:border-[#1CF1FF] transition-all duration-300 group cursor-pointer">
-              <div class="flex items-start gap-6">
-                <div class="flex-shrink-0 w-16 h-16 rounded-xl bg-gradient-to-br from-[#0066CC] to-[#1CF1FF] flex items-center justify-center group-hover:shadow-lg group-hover:shadow-[#1CF1FF]/50 transition-all duration-300">
-                  <i class="ri-price-tag-3-line text-3xl text-white"></i>
-                </div>
-                <div>
-                  <h3 class="text-xl font-bold text-white mb-2">
-                    Wholesale Pricing
-                  </h3>
-                  <p class="text-white/70">
-                    Competitive wholesale pricing plans
-                  </p>
-                </div>
-              </div>
-            </div>
-            <div class="bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-md rounded-2xl p-8 border border-white/20 hover:border-[#1CF1FF] transition-all duration-300 group cursor-pointer">
-              <div class="flex items-start gap-6">
-                <div class="flex-shrink-0 w-16 h-16 rounded-xl bg-gradient-to-br from-[#0066CC] to-[#1CF1FF] flex items-center justify-center group-hover:shadow-lg group-hover:shadow-[#1CF1FF]/50 transition-all duration-300">
-                  <i class="ri-customer-service-2-line text-3xl text-white"></i>
-                </div>
-                <div>
-                  <h3 class="text-xl font-bold text-white mb-2">
-                    Technical Support
-                  </h3>
-                  <p class="text-white/70">Dedicated 24/7 technical support</p>
-                </div>
-              </div>
-            </div>
-            <div class="bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-md rounded-2xl p-8 border border-white/20 hover:border-[#1CF1FF] transition-all duration-300 group cursor-pointer">
-              <div class="flex items-start gap-6">
-                <div class="flex-shrink-0 w-16 h-16 rounded-xl bg-gradient-to-br from-[#0066CC] to-[#1CF1FF] flex items-center justify-center group-hover:shadow-lg group-hover:shadow-[#1CF1FF]/50 transition-all duration-300">
-                  <i class="ri-tools-line text-3xl text-white"></i>
-                </div>
-                <div>
-                  <h3 class="text-xl font-bold text-white mb-2">
-                    Business Tools
-                  </h3>
-                  <p class="text-white/70">
-                    Tools to serve your clients more effectively
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="text-center">
-            <button class="px-10 py-5 bg-gradient-to-r from-[#0066CC] to-[#1CF1FF] text-white rounded-full font-bold text-xl hover:shadow-2xl hover:shadow-[#1CF1FF]/50 transition-all duration-300 transform hover:scale-105 whitespace-nowrap cursor-pointer">
-              Join Reseller Program<i class="ri-arrow-right-line ml-2"></i>
-            </button>
           </div>
         </div>
       </div>
     </section>
   );
 }
-
-export default Reseller;

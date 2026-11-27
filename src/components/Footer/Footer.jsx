@@ -49,7 +49,7 @@ export default function Footer() {
               </li>
               <li>
                 <a
-                  href="#reseller"
+                  href="/#reseller"
                   className="text-white/60 hover:text-[#1CF1FF] transition-colors text-sm cursor-pointer"
                 >
                   {langValue["becomeReseller"]}

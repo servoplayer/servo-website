@@ -63,21 +63,24 @@ export default function Navbar() {
   }, []);
 
   // Function to handle scroll and routing
-  const handleScrollOrRoute = (scrollTarget) => {
-    if (location.pathname === "/" || location.pathname === "") {
+  // Scrolls to a home-page section. Coming from another route, the home page shows its
+  // loader for about a second first, so keep looking for the section for up to 5 seconds.
+  const scrollToSection = (scrollTarget, attempt = 0) => {
+    const element = document.getElementById(scrollTarget);
+    if (element) {
       animateScroll.scrollTo(
-        document.getElementById(scrollTarget).offsetTop - 70,
+        element.getBoundingClientRect().top + window.scrollY - 70,
       );
-      ScrollLink.scrollTo(scrollTarget);
-    } else {
-      navigate("/");
-      setTimeout(() => {
-        animateScroll.scrollTo(
-          document.getElementById(scrollTarget).offsetTop - 70,
-        );
-        ScrollLink.scrollTo(scrollTarget);
-      }, 50);
+    } else if (attempt < 50) {
+      setTimeout(() => scrollToSection(scrollTarget, attempt + 1), 100);
     }
+  };
+
+  const handleScrollOrRoute = (scrollTarget) => {
+    if (location.pathname !== "/" && location.pathname !== "") {
+      navigate("/");
+    }
+    scrollToSection(scrollTarget);
   };
 
   return (
@@ -187,7 +190,7 @@ export default function Navbar() {
           id="navbar-language"
         >
           <ul
-            className={`${styles.header_links} flex flex-col font-medium gap-y-3 p-4 md:p-0 mt-4 rounded-lg md:space-x-8 rtl:space-x-reverse md:flex-row md:mt-0 md:border-0 dark:bg-gray-800 md:dark:bg-gray-900 dark:border-gray-700`}
+            className={`${styles.header_links} flex flex-col items-start md:items-center font-medium gap-y-3 p-4 md:p-0 mt-4 rounded-lg md:space-x-8 rtl:space-x-reverse md:flex-row md:mt-0 md:border-0 dark:bg-gray-800 md:dark:bg-gray-900 dark:border-gray-700`}
           >
             <li>
               <ScrollLink
@@ -257,6 +260,20 @@ export default function Navbar() {
               >
                 Privacy Policy
               </NavLink>
+            </li>
+            <li>
+              <a
+                href="/#reseller"
+                onClick={(event) => {
+                  event.preventDefault();
+                  handleScrollOrRoute("reseller");
+                  setIsMenuOpen(false);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#1CF1FF]/70 px-4 py-1.5 font-semibold text-[#1CF1FF] hover:bg-[#1CF1FF]/10 transition-colors whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1CF1FF]"
+              >
+                <i className="ri-store-2-line" aria-hidden="true"></i>
+                {langValue["becomeReseller"]}
+              </a>
             </li>
             <li>
               {isLoggedIn ? (

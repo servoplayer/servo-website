@@ -36,7 +36,7 @@ export default function Contact() {
                         {langValue["contactEmail"]}
                       </div>
                       <div className="text-white font-semibold">
-                        servoo.tv@gmail.com
+                        servoplayer4@gmail.com
                       </div>
                     </div>
                   </div>
@@ -110,96 +110,45 @@ export default function Contact() {
               </div>
             </div>
 
-            {/* Contact Form */}
+            {/* Reseller applications are handled by the form in the Reseller section (#reseller). */}
             <div>
-              <div className="bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-md rounded-3xl p-8 border border-white/20">
-                <form className="space-y-6">
-                  {/* Name */}
-                  <div>
-                    <label
-                      htmlFor="name"
-                      className="block text-white font-semibold mb-2"
+              <div className="bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-md rounded-3xl p-8 border border-white/20 h-full flex flex-col">
+                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#1CF1FF]/10 text-[#1CF1FF]">
+                  <i className="ri-store-2-line text-2xl" aria-hidden="true"></i>
+                </span>
+                <h3 className="mt-6 text-2xl font-bold text-white">
+                  {langValue["contactResellerTitle"]}
+                </h3>
+                <p className="mt-3 text-white/70 leading-relaxed">
+                  {langValue["contactResellerText"]}
+                </p>
+                <ul className="mt-6 space-y-3">
+                  {["resellerBenefitOfficial", "resellerBenefitActivate", "resellerBenefitManage", "resellerBenefitSupport"].map((key) => (
+                    <li key={key} className="flex items-start gap-3 text-white/85">
+                      <i className="ri-check-line mt-0.5 text-lg text-[#1CF1FF]" aria-hidden="true"></i>
+                      <span>{langValue[key]}</span>
+                    </li>
+                  ))}
+                </ul>
+                <a
+                  href="#reseller-form"
+                  className="mt-8 inline-flex items-center justify-center gap-2 self-start rounded-lg bg-gradient-to-r from-[#0066CC] to-[#1CF1FF] px-7 py-3.5 font-bold text-white hover:shadow-lg hover:shadow-[#1CF1FF]/30 transition-shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                >
+                  {langValue["becomeReseller"]}
+                  <i className="ri-arrow-right-line rtl:rotate-180" aria-hidden="true"></i>
+                </a>
+                <div className="mt-auto pt-8">
+                  <div className="border-t border-white/10 pt-6 flex flex-col sm:flex-row sm:items-center gap-3 sm:justify-between">
+                    <p className="text-sm text-white/60">{langValue["contactOtherQuestions"]}</p>
+                    <a
+                      href="mailto:servoplayer4@gmail.com"
+                      className="inline-flex items-center gap-2 text-sm font-semibold text-white hover:text-[#1CF1FF] transition-colors whitespace-nowrap"
                     >
-                      {langValue["contactName"]}
-                    </label>
-                    <input
-                      id="name"
-                      name="name"
-                      type="text"
-                      placeholder={langValue["contactNamePlaceholder"]}
-                      required
-                      className="w-full bg-white/5 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-white/40 focus:outline-none focus:border-[#1CF1FF] transition-colors"
-                    />
+                      <i className="ri-mail-line" aria-hidden="true"></i>
+                      {langValue["contactEmailUs"]}
+                    </a>
                   </div>
-
-                  {/* Email */}
-                  <div>
-                    <label
-                      htmlFor="email"
-                      className="block text-white font-semibold mb-2"
-                    >
-                      {langValue["contactEmail"]}
-                    </label>
-                    <input
-                      id="email"
-                      name="email"
-                      type="email"
-                      placeholder={langValue["contactEmailPlaceholder"]}
-                      required
-                      className="w-full bg-white/5 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-white/40 focus:outline-none focus:border-[#1CF1FF] transition-colors"
-                    />
-                  </div>
-
-                  {/* Subject */}
-                  <div>
-                    <label
-                      htmlFor="subject"
-                      className="block text-white font-semibold mb-2"
-                    >
-                      {langValue["contactSubject"]}
-                    </label>
-                    <input
-                      id="subject"
-                      name="subject"
-                      type="text"
-                      placeholder={langValue["contactSubjectPlaceholder"]}
-                      required
-                      className="w-full bg-white/5 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-white/40 focus:outline-none focus:border-[#1CF1FF] transition-colors"
-                    />
-                  </div>
-
-                  {/* Message */}
-                  <div>
-                    <label
-                      htmlFor="message"
-                      className="block text-white font-semibold mb-2"
-                    >
-                      {langValue["contactMessage"]}
-                    </label>
-                    <textarea
-                      id="message"
-                      name="message"
-                      rows="5"
-                      placeholder={langValue["contactMessagePlaceholder"]}
-                      required
-                      className="w-full bg-white/5 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-white/40 focus:outline-none focus:border-[#1CF1FF] transition-colors resize-none"
-                    ></textarea>
-                  </div>
-
-                  {/* Submit */}
-                  <button
-                    type="submit"
-                    className="w-full px-8 py-4 bg-gradient-to-r from-[#0066CC] to-[#1CF1FF] text-white rounded-xl font-bold text-lg hover:shadow-xl hover:shadow-[#1CF1FF]/50 transition-all duration-300 transform hover:scale-[1.02] whitespace-nowrap cursor-pointer"
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
-                  >
-                    {langValue["contactSendMessage"]}
-                    <i className="ri-send-plane-fill ml-2"></i>
-                  </button>
-                </form>
+                </div>
               </div>
             </div>
           </div>

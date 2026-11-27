@@ -15,6 +15,7 @@ import ManagePlaylistRouting from "./components/ManagePlaylistRouting/ManagePlay
 import TermsCondition from "./components/TermsCondition/TermsCondition.jsx";
 import PrivacyPolicy from "./components/PrivacyPolicy/PrivacyPolicy.jsx";
 import LoginPage from "./components/LoginPage/LoginPage.jsx";
+import Setup from "./components/Setup/Setup.jsx";
 import { ToastContainer } from "react-toastify";
 import { Elements } from "@stripe/react-stripe-js";
 import { loadStripe } from "@stripe/stripe-js";
@@ -126,6 +127,8 @@ function App() {
               },
             ],
           },
+          // Phone page opened from the QR code on the TV (single-use token).
+          { path: "setup", element: <Setup /> },
           { path: "termsCondition", element: <TermsCondition /> },
           { path: "privacyPolicy", element: <PrivacyPolicy /> },
           { path: "*", element: <NotFound /> },
