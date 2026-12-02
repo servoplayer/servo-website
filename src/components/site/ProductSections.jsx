@@ -1,0 +1,239 @@
+import { Link } from "react-router-dom";
+import {
+  ArrowRight,
+  Brain,
+  CheckCircle2,
+  Clock3,
+  Download,
+  Gauge,
+  KeyRound,
+  LayoutDashboard,
+  Lock,
+  MonitorPlay,
+  Rocket,
+  Smartphone,
+  Sparkles,
+  Tv,
+  Wand2,
+  Zap,
+} from "lucide-react";
+import { useLanguage } from "../../contexts/LanguageContext";
+import Reveal, { SectionHeader } from "./Reveal";
+import shotMovies from "../../assets/Image/shot-movies.webp";
+
+/* ---------------- Why SERVO ---------------- */
+const WHY = [
+  { icon: Zap, title: "why1Title", text: "why1Text" },
+  { icon: Brain, title: "why2Title", text: "why2Text" },
+  { icon: Gauge, title: "why3Title", text: "why3Text" },
+  { icon: LayoutDashboard, title: "why4Title", text: "why4Text" },
+];
+
+export function WhySection() {
+  const { langValue: t } = useLanguage();
+  return (
+    <section id="why" className="section border-t border-line/60">
+      <div className="container-site">
+        <SectionHeader eyebrow={t.navWhy} title={t.whyTitle} subtitle={t.whySubtitle} />
+        <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {WHY.map((item, i) => (
+            <Reveal key={item.title} delay={i * 80} className="card card-hover group relative overflow-hidden p-6">
+              <span className="absolute end-5 top-4 font-display text-5xl font-extrabold text-fg/[0.06] transition-colors group-hover:text-electric/15" aria-hidden="true">
+                0{i + 1}
+              </span>
+              <span className="icon-tile">
+                <item.icon size={22} aria-hidden="true" />
+              </span>
+              <h3 className="mt-5 font-display text-lg font-bold text-fg">{t[item.title]}</h3>
+              <p className="mt-2 text-[15px] leading-relaxed text-muted">{t[item.text]}</p>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- AI ---------------- */
+export function AiSection() {
+  const { langValue: t } = useLanguage();
+  return (
+    <section id="ai" className="section overflow-hidden bg-surface/60">
+      <div className="pointer-events-none absolute -start-32 top-1/3 h-96 w-96 rounded-full bg-brand/20 blur-[120px]" aria-hidden="true" />
+      <div className="container-site relative grid items-center gap-12 lg:grid-cols-2">
+        <Reveal>
+          <span className="eyebrow">
+            <Sparkles size={13} aria-hidden="true" /> {t.aiEyebrow}
+          </span>
+          <h2 className="h-section mt-4">{t.aiTitle}</h2>
+          <p className="lead mt-4">{t.aiText}</p>
+          <ul className="mt-8 space-y-4">
+            <li className="card flex items-start gap-4 p-4">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-success/15 text-success">
+                <CheckCircle2 size={20} aria-hidden="true" />
+              </span>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-success">{t.aiAvailable}</p>
+                <p className="mt-0.5 font-semibold text-fg">{t.aiAvailableText}</p>
+              </div>
+            </li>
+            <li className="card flex items-start gap-4 p-4">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-warning/15 text-warning">
+                <Clock3 size={20} aria-hidden="true" />
+              </span>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-warning">{t.aiDev}</p>
+                <p className="mt-0.5 font-semibold text-fg">{t.aiDevText}</p>
+              </div>
+            </li>
+          </ul>
+          <p className="mt-6 font-display text-lg font-semibold text-gradient">{t.aiMore}</p>
+        </Reveal>
+        <Reveal delay={120} className="relative">
+          <div className="card overflow-hidden p-2">
+            <img src={shotMovies} alt={t.aiShotAlt} loading="lazy" className="w-full rounded-xl" width="1908" height="1094" />
+          </div>
+          <div className="absolute -bottom-5 start-6 flex items-center gap-2 rounded-xl border border-line bg-card px-4 py-2.5 text-sm font-semibold text-fg shadow-xl">
+            <Wand2 size={16} className="text-electric" aria-hidden="true" />
+            {t.heroBadgeAi}
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- Features ---------------- */
+const FEATURES = [
+  { icon: MonitorPlay, title: "f1Title", text: "f1Text" },
+  { icon: Zap, title: "f2Title", text: "f2Text" },
+  { icon: KeyRound, title: "f3Title", text: "f3Text" },
+  { icon: Sparkles, title: "f4Title", text: "f4Text" },
+  { icon: Lock, title: "f5Title", text: "f5Text" },
+  { icon: Rocket, title: "f6Title", text: "f6Text" },
+];
+
+export function FeaturesSection() {
+  const { langValue: t } = useLanguage();
+  return (
+    <section id="features" className="section">
+      <div className="container-site">
+        <SectionHeader eyebrow={t.featuresEyebrow} title={t.featuresHeading} />
+        <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {FEATURES.map((f, i) => (
+            <Reveal key={f.title} delay={(i % 3) * 80} className="card card-hover flex gap-4 p-6">
+              <span className="icon-tile">
+                <f.icon size={22} aria-hidden="true" />
+              </span>
+              <div>
+                <h3 className="font-display text-lg font-bold text-fg">{t[f.title]}</h3>
+                <p className="mt-1.5 text-[15px] leading-relaxed text-muted">{t[f.text]}</p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- How it works ---------------- */
+const STEPS = [
+  { icon: Download, title: "how1Title", text: "how1Text" },
+  { icon: KeyRound, title: "how2Title", text: "how2Text" },
+  { icon: Sparkles, title: "how3Title", text: "how3Text" },
+];
+
+export function HowSection() {
+  const { langValue: t } = useLanguage();
+  return (
+    <section id="how" className="section border-y border-line/60 bg-surface/60">
+      <div className="container-site">
+        <SectionHeader eyebrow={t.howEyebrow} title={t.howHeading} />
+        <ol className="relative mt-14 grid gap-6 lg:grid-cols-3">
+          <span className="absolute inset-x-[16%] top-11 hidden h-px bg-gradient-to-r from-transparent via-electric/50 to-transparent lg:block" aria-hidden="true" />
+          {STEPS.map((s, i) => (
+            <Reveal as="li" key={s.title} delay={i * 100} className="card relative p-7 text-center">
+              <span className="relative mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-brand text-white shadow-[0_14px_40px_-14px_rgb(var(--electric)/0.8)]">
+                <s.icon size={28} aria-hidden="true" />
+              </span>
+              <p className="mt-5 text-xs font-bold uppercase tracking-[0.2em] text-electric">
+                {t.howStep} 0{i + 1}
+              </p>
+              <h3 className="mt-2 font-display text-xl font-bold text-fg">{t[s.title]}</h3>
+              <p className="mt-2 text-[15px] leading-relaxed text-muted">{t[s.text]}</p>
+            </Reveal>
+          ))}
+        </ol>
+        <Reveal className="mt-10 text-center">
+          <Link to={localStorage.getItem("authToken") ? "/manageplaylist" : "/login"} className="btn-primary px-6 py-3.5">
+            {t.howCta}
+            <ArrowRight size={18} className="rtl:rotate-180" aria-hidden="true" />
+          </Link>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- Platforms ---------------- */
+// Only platforms with a published store app are "available"; the Android
+// builds exist but are not released yet (ServoPlayer/builds/README.txt).
+const AVAILABLE = [
+  { name: "Samsung Smart TV (Tizen)", icon: Tv },
+  { name: "LG Smart TV (webOS)", icon: Tv },
+];
+const SOON = [
+  { name: "Android Mobile", icon: Smartphone },
+  { name: "Android TV / Google TV", icon: Tv },
+  { name: "Sony Smart TV", icon: Tv },
+  { name: "Amazon Fire TV", icon: Tv },
+  { name: "Roku", icon: Tv },
+  { name: "VIDAA", icon: Tv },
+  { name: "Windows", icon: MonitorPlay },
+  { name: "iOS", icon: Smartphone },
+];
+
+export function PlatformsSection() {
+  const { langValue: t } = useLanguage();
+  return (
+    <section id="platforms" className="section">
+      <div className="container-site">
+        <SectionHeader eyebrow={t.platformsEyebrow} title={t.platformsHeading} />
+        <div className="mt-14 grid gap-6 lg:grid-cols-5">
+          <Reveal className="card relative overflow-hidden p-6 lg:col-span-2">
+            <div className="pointer-events-none absolute -end-16 -top-16 h-48 w-48 rounded-full bg-success/15 blur-3xl" aria-hidden="true" />
+            <p className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-success">
+              <CheckCircle2 size={16} aria-hidden="true" /> {t.platformsAvailable}
+            </p>
+            <ul className="mt-5 space-y-3">
+              {AVAILABLE.map((p) => (
+                <li key={p.name} className="flex items-center gap-3 rounded-xl border border-success/30 bg-success/10 px-4 py-3.5 font-semibold text-fg">
+                  <p.icon size={20} className="text-success" aria-hidden="true" />
+                  {p.name}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-5 text-sm text-muted">{t.platformsStoreNote}</p>
+          </Reveal>
+          <Reveal delay={100} className="card p-6 lg:col-span-3">
+            <p className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-muted">
+              <Clock3 size={16} aria-hidden="true" /> {t.platformsSoon}
+            </p>
+            <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {SOON.map((p) => (
+                <li key={p.name} className="flex items-center gap-3 rounded-xl border border-line bg-surface-2/50 px-4 py-3 text-[15px] font-medium text-muted">
+                  <p.icon size={18} aria-hidden="true" />
+                  {p.name}
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+        </div>
+        <Reveal className="mt-8 text-center font-display text-lg font-semibold text-fg">
+          <span className="text-gradient">{t.platformsGoal}</span>
+        </Reveal>
+      </div>
+    </section>
+  );
+}

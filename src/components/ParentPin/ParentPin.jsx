@@ -1,81 +1,56 @@
-import React, { useEffect, useState } from 'react';
-import styles from './ParentPin.module.css';
+import { useState } from 'react';
+import { ShieldCheck } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { portalApi } from '../../lib/portalApi';
+import { FormField, Notice, PortalHeader } from '../site/ui';
 
+/** Sets or changes the parental PIN (PUT /lock/addParentPin { pin, currentPin }). */
 export default function ParentPin() {
-    const [pin, setPin] = useState(''); // State for the new PIN
-    const [id, setId] = useState('66fadc1e68f2aa11843053be'); // Set this to your device ID
-    const { langValue } = useLanguage();
-    const [isLoading, setIsLodaing] = useState(false);
-    // Handle form submission
-    const handleSubmit = async (e) => {
-        e.preventDefault(); // Prevent the default form submission behavior
+  const { langValue: t } = useLanguage();
+  const [current, setCurrent] = useState('');
+  const [pin, setPin] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [done, setDone] = useState('');
 
-        const body = {
-            pin: pin
-        };
+  const digits = (v) => v.replace(/\D/g, '').slice(0, 8);
 
-        try {
-            setIsLodaing(true)
-            const response = await fetch('https://servo-back.onrender.com/lock/addParentPin', {
-                method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'authorization': `servoM0${localStorage.getItem('authToken')}`
-                },
-                body: JSON.stringify(body),
-            });
+  const submit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setDone('');
+    if (!/^\d{4,8}$/.test(pin)) return setError(t.portalPinRule);
+    setBusy(true);
+    const res = await portalApi.setParentPin(pin, current);
+    setBusy(false);
+    if (res.ok) {
+      setDone(t.portalPinSaved);
+      setPin('');
+      setCurrent('');
+    } else {
+      setError(res.message || t.portalActionError);
+    }
+  };
 
-            if (!response.ok) {
-                throw new Error('Network response was not ok');
-            }
-
-            const data = await response.json();
-            console.log(data);
-
-            setPin('');
-            alert(data.message)
-            // You can show a success message or handle redirection here
-        } catch (error) {
-            console.error('Error:', error); // Handle error response
-            // You can show an error message to the user here
-        } finally {
-            setIsLodaing(false);
-        }
-    };
-
-    return (
-        <>
-            <form className="max-w-lg w-full" onSubmit={handleSubmit}>
-                <h1 className="text-[#3C3C3C] text-3xl font-bold mb-5">{langValue['parentPinTitle']}</h1>
-
-                <p className='text-[#3C3C3C] font-medium'>{langValue['resetParentPIN']}</p>
-                <div className="mb-5 mt-7">
-                    <label htmlFor="new-pin" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
-                        {langValue['newParentPin']}
-                    </label>
-                    <input
-                        type="password"
-                        id="new-pin"
-                        value={pin}
-                        onChange={(e) => setPin(e.target.value)} // Update state on change
-                        className="bg-[#F5F5F5] border-0 text-gray-900 text-sm rounded-lg block w-full p-2.5"
-                        required
-                        maxLength={17}
-                    />
-                </div>
-                <b className="text-[13px] block text-[#7D7E81]">
-                    <span className="text-red-600">{langValue['noteThree']}:</span>
-                    {langValue['noteDescThree']}
-                </b>
-                <br />
-                <center>
-                    <button type="submit" className="text-white bg-[#D8A529] font-medium rounded-lg text-xm w-[205px]">
-
-                        {isLoading ? langValue['Saving...'] : langValue['Save']}
-                    </button>
-                </center>
-            </form>
-        </>
-    );
+  return (
+    <>
+      <PortalHeader title={t.parentPinTitle} description={t.resetParentPIN} />
+      <form onSubmit={submit} noValidate className="card max-w-xl space-y-5 p-6 sm:p-8">
+        <Notice>{error}</Notice>
+        <Notice tone="success">{done}</Notice>
+        <FormField label={t.portalCurrentPin} hint={t.portalCurrentPinHint}>
+          {(f) => <input {...f} type="password" inputMode="numeric" className="input tracking-[0.4em]" value={current} onChange={(e) => setCurrent(digits(e.target.value))} autoComplete="off" />}
+        </FormField>
+        <FormField label={t.newParentPin} hint={t.portalPinRule}>
+          {(f) => <input {...f} type="password" inputMode="numeric" className="input tracking-[0.4em]" value={pin} onChange={(e) => setPin(digits(e.target.value))} autoComplete="off" />}
+        </FormField>
+        <p className="text-sm text-muted">
+          <span className="font-semibold text-warning">{t.noteThree}:</span> {t.noteDescThree}
+        </p>
+        <button type="submit" className="btn-primary" disabled={busy}>
+          <ShieldCheck size={17} aria-hidden="true" /> {busy ? t.Saving : t.Save}
+        </button>
+      </form>
+    </>
+  );
 }

@@ -1,108 +1,93 @@
-import React, { useEffect, useState } from "react";
-import { Outlet, NavLink, useNavigate } from "react-router-dom";
-import { Menu, X } from "lucide-react";
-import styles from "./ManagePlaylistRouting.module.css";
-import whatsapp from "../../assets/Image/novalogo.png";
-import { FloatingWhatsApp } from "react-floating-whatsapp";
+import { useEffect, useState } from "react";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { ListVideo, LogOut, Menu, PlayCircle, Repeat, ShieldCheck, UserRound, X } from "lucide-react";
 import { useLanguage } from "../../contexts/LanguageContext";
 
+const ITEMS = [
+  { to: "", end: true, icon: ListVideo, key: "ManagePlaylistTitle" },
+  { to: "activatedevices", icon: PlayCircle, key: "ActivateDeviceOne" },
+  { to: "switchmac", icon: Repeat, key: "SwitchMac" },
+  { to: "parentpin", icon: ShieldCheck, key: "ParentPin" },
+  { to: "accountdetails", icon: UserRound, key: "AccountDetails" },
+];
+
+/** Customer portal layout: device menu + the selected page. */
 function ManagePlaylistRouting() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { langValue } = useLanguage();
-  const handleLogout = () => {
+  const { langValue: t } = useLanguage();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const mac = localStorage.getItem("macAddress");
+
+  useEffect(() => setMenuOpen(false), [location.pathname]);
+
+  const logout = () => {
     localStorage.removeItem("authToken");
-    window.location.reload();
+    localStorage.removeItem("macAddress");
+    navigate("/login", { replace: true });
   };
 
-  const toggleMenu = () => {
-    setIsMenuOpen(!isMenuOpen);
-  };
+  const current = ITEMS.find((i) => (i.to ? location.pathname.endsWith(`/${i.to}`) : /\/manageplaylist\/?$/.test(location.pathname)));
 
   return (
-    <div className="min-h-screen bg-white">
-      <FloatingWhatsApp
-        phoneNumber="+1234567890"
-        accountName="NovaTV"
-        avatar={whatsapp}
-        statusMessage="Typically replies within 1 hour"
-        chatMessage="Hello! How can we help you?"
-        allowEsc
-        allowClickAway
-        className="text-black w-[18rem]"
-        placeholder="Send Us Your Proplem"
-      ></FloatingWhatsApp>
-      <div className="container py-6 flex md:justify-center flex-col md:flex-row md:items-start md:gap-16 md:mt-[3rem] w-full">
-        {/* Mobile Header */}
-        <header
-          className={`${styles.managePlaylist_header} md:hidden flex justify-around items-center mb-[1rem]`}
-        >
-          <h1 className="text-2xl font-bold text-[#3C3C3C]">
-            {langValue["ManagePlaylistTitle"]}
-          </h1>
-          <button onClick={toggleMenu} className="text-black w-8">
-            {isMenuOpen ? <X size={20} /> : <Menu size={24} />}
-          </button>
-        </header>
-
-        {/* Sidebar / Navbar */}
-        <nav
-          id="sideBar"
-          className={`h-full bg-[#0a0e1a] text-white rounded-lg ${
-            isMenuOpen ? "block" : "hidden"
-          } md:block`}
-        >
-          <ul className="text-[18px] font-[600] flex flex-col md:w-64 p-4 gap-4">
-            <NavItem to="" icon="icon-[mdi--view-dashboard-edit-outline]" end>
-              {langValue["ManagePlaylistTitle"]}
-            </NavItem>
-            <NavItem to="activatedevices" icon="icon-[icon-park-outline--play]">
-              {langValue["ActivateDeviceOne"]}
-            </NavItem>
-            <NavItem to="switchmac" icon="icon-[mi--switch]">
-              {langValue["SwitchMac"]}
-            </NavItem>
-            <NavItem to="parentpin" icon="icon-[ri--parent-line]">
-              {langValue["ParentPin"]}
-            </NavItem>
-            <NavItem to="accountdetails" icon="icon-[iconamoon--profile]">
-              {langValue["AccountDetails"]}
-            </NavItem>
-            <NavItem
-              to={"/"}
-              icon="icon-[tabler--logout-2]"
-              onClick={handleLogout}
-            >
-              {langValue["Logout"]}
-            </NavItem>
-          </ul>
-        </nav>
-
-        {/* Main Content */}
-        <main className="flex mt-[0.25rem] md:mt-0 md:w-[80%]">
+    <div className="relative min-h-[80vh] pb-16 pt-24 lg:pt-28">
+      <div className="bg-ambient pointer-events-none absolute inset-x-0 top-0 h-72 opacity-60" aria-hidden="true" />
+      <div className="container-site relative grid gap-6 lg:grid-cols-[260px_1fr] lg:gap-8">
+        <aside className="lg:sticky lg:top-24 lg:self-start">
+          <div className="card p-3">
+            <div className="flex items-center justify-between gap-2 px-2 py-2 lg:block">
+              <div className="min-w-0">
+                <p className="text-xs font-semibold uppercase tracking-wider text-subtle">{t.AccountDetails}</p>
+                {mac && <p className="truncate font-mono text-sm text-fg" dir="ltr">{mac}</p>}
+              </div>
+              <button
+                type="button"
+                className="btn-ghost btn-sm lg:hidden"
+                onClick={() => setMenuOpen((o) => !o)}
+                aria-expanded={menuOpen}
+                aria-controls="portal-menu"
+              >
+                {menuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
+                <span className="max-w-[10rem] truncate">{current ? t[current.key] : t.navMenu}</span>
+              </button>
+            </div>
+            <nav id="portal-menu" className={`${menuOpen ? "block" : "hidden"} mt-2 border-t border-line pt-2 lg:block`} aria-label={t.ManagePlaylistTitle}>
+              <ul className="space-y-1">
+                {ITEMS.map((item) => (
+                  <li key={item.key}>
+                    <NavLink
+                      to={item.to}
+                      end={item.end}
+                      className={({ isActive }) =>
+                        `flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-medium transition-colors ${
+                          isActive ? "bg-electric/10 text-fg ring-1 ring-inset ring-electric/30" : "text-muted hover:bg-surface-2 hover:text-fg"
+                        }`
+                      }
+                    >
+                      {({ isActive }) => (
+                        <>
+                          <item.icon size={18} className={isActive ? "text-electric" : ""} aria-hidden="true" />
+                          {t[item.key]}
+                        </>
+                      )}
+                    </NavLink>
+                  </li>
+                ))}
+                <li className="border-t border-line pt-1">
+                  <button type="button" onClick={logout} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-medium text-danger hover:bg-danger/10">
+                    <LogOut size={18} className="rtl:-scale-x-100" aria-hidden="true" />
+                    {t.Logout}
+                  </button>
+                </li>
+              </ul>
+            </nav>
+          </div>
+        </aside>
+        <main className="min-w-0">
           <Outlet />
         </main>
       </div>
     </div>
-  );
-}
-
-function NavItem({ to, icon, children, onClick, end }) {
-  return (
-    <li>
-      <NavLink
-        to={to}
-        end={end}
-        onClick={onClick}
-        className={({ isActive }) =>
-          `flex items-center gap-3 p-3 rounded-lg transition-colors ${
-            isActive ? "text-[#11afed]" : "text-white"
-          } hover:bg-white hover:text-black`
-        }
-      >
-        <span className={`${icon} text-2xl shrink-0`}></span>
-        <span className="listTitle">{children}</span>
-      </NavLink>
-    </li>
   );
 }
 

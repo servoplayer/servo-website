@@ -1,14 +1,10 @@
-import React, { Children, useEffect, useState } from 'react'
-import styles from './ProtectedRoutes.module.css';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom'
 
-export default function ProtectedRoutes({children}) {
-
+/** Customer portal pages need a device sign-in; otherwise go to /login. */
+export default function ProtectedRoutes({ children }) {
+  const location = useLocation()
   if (!localStorage.getItem('authToken')) {
-
-      return <Navigate to={'/'} />
-
-
+    return <Navigate to="/login" replace state={{ from: location.pathname }} />
   }
   return children
 }

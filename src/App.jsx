@@ -1,151 +1,70 @@
-import { useState, useEffect } from "react";
-import "./App.css";
+import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import { ToastContainer } from "react-toastify";
 import Home from "./components/Home/Home";
 import ManagePlaylist from "./components/ManagePlaylist/ManagePlaylist";
 import NotFound from "./components/NotFound/NotFound";
 import LayOut from "./components/LayOut/LayOut";
-import ActivateDevices from "./components/ActivateDevices/ActivateDevices";
+import ActivateDevices, { StripeGate } from "./components/ActivateDevices/ActivateDevices";
 import SwitchMac from "./components/SwitchMac/SwitchMac";
 import ParentPin from "./components/ParentPin/ParentPin";
 import AccountDetails from "./components/AccountDetails/AccountDetails";
 import AddPlayList from "./components/AddPlayList/AddPlayList";
 import EditPlaylist from "./components/EditPlaylist/EditPlaylist";
-import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import ManagePlaylistRouting from "./components/ManagePlaylistRouting/ManagePlaylistRouting";
 import TermsCondition from "./components/TermsCondition/TermsCondition.jsx";
 import PrivacyPolicy from "./components/PrivacyPolicy/PrivacyPolicy.jsx";
 import LoginPage from "./components/LoginPage/LoginPage.jsx";
 import Setup from "./components/Setup/Setup.jsx";
-import { ToastContainer } from "react-toastify";
-import { Elements } from "@stripe/react-stripe-js";
-import { loadStripe } from "@stripe/stripe-js";
 import ProtectedRoutes from "./components/ProtectedRoutes/ProtectedRoutes.jsx";
-import { LanguageProvider } from "./contexts/LanguageContext";
+import LegalPage from "./components/site/LegalPage.jsx";
+import { LanguageProvider, useLanguage } from "./contexts/LanguageContext";
 
-function App() {
-  const [stripePromise, setStripePromise] = useState(null);
+/** Optional legal pages edited in the admin dashboard. */
+function PolicyPage({ page, titleKey }) {
+  const { langValue: t } = useLanguage();
+  return <LegalPage page={page} title={t[titleKey]} />;
+}
 
-  useEffect(() => {
-    const getStripeKey = async () => {
-      try {
-        const response = await fetch(
-          "https://servo-back.onrender.com/apiKey/getPublishableKey",
-          {
-            method: "GET",
-            headers: {
-              "Content-Type": "application/json",
-            },
-          }
-        );
+const guard = (element) => <ProtectedRoutes>{element}</ProtectedRoutes>;
 
-        const data = await response.json();
-        if (response.ok) {
-          setStripePromise(loadStripe(data.key));
-        }
-      } catch (error) {
-        console.error("Error fetching Stripe key:", error);
-      }
-    };
-
-    getStripeKey();
-  }, []);
-
-  const routes = createBrowserRouter(
-    [
+// Created once: re-creating the router on every render remounted the page.
+const router = createBrowserRouter([
+  {
+    path: "/",
+    element: <LayOut />,
+    children: [
+      { index: true, element: <Home /> },
+      { path: "login", element: <LoginPage /> },
       {
-        path: "/",
-        element: <LayOut />,
+        path: "manageplaylist",
+        element: guard(<ManagePlaylistRouting />),
         children: [
-          { index: true, element: <Home /> },
-          {
-            path: "login",
-            element: <LoginPage />,
-          },
-          {
-            path: "manageplaylist",
-            element: (
-              <ProtectedRoutes>
-                <ManagePlaylistRouting />
-              </ProtectedRoutes>
-            ),
-            children: [
-              {
-                index: true,
-                element: (
-                  <ProtectedRoutes>
-                    <ManagePlaylist />
-                  </ProtectedRoutes>
-                ),
-              },
-              {
-                path: "addplaylist",
-                element: (
-                  <ProtectedRoutes>
-                    <AddPlayList />
-                  </ProtectedRoutes>
-                ),
-              },
-              {
-                path: "editplaylist/:id",
-                element: (
-                  <ProtectedRoutes>
-                    <EditPlaylist />
-                  </ProtectedRoutes>
-                ),
-              },
-              {
-                path: "activatedevices",
-                element: (
-                  <ProtectedRoutes>
-                    <ActivateDevices />
-                  </ProtectedRoutes>
-                ),
-              },
-              {
-                path: "switchmac",
-                element: (
-                  <ProtectedRoutes>
-                    <SwitchMac />
-                  </ProtectedRoutes>
-                ),
-              },
-              {
-                path: "parentpin",
-                element: (
-                  <ProtectedRoutes>
-                    <ParentPin />
-                  </ProtectedRoutes>
-                ),
-              },
-              {
-                path: "accountdetails",
-                element: (
-                  <ProtectedRoutes>
-                    <AccountDetails />
-                  </ProtectedRoutes>
-                ),
-              },
-            ],
-          },
-          // Phone page opened from the QR code on the TV (single-use token).
-          { path: "setup", element: <Setup /> },
-          { path: "termsCondition", element: <TermsCondition /> },
-          { path: "privacyPolicy", element: <PrivacyPolicy /> },
-          { path: "*", element: <NotFound /> },
+          { index: true, element: guard(<ManagePlaylist />) },
+          { path: "addplaylist", element: guard(<AddPlayList />) },
+          { path: "editplaylist/:id", element: guard(<EditPlaylist />) },
+          { path: "activatedevices", element: guard(<StripeGate><ActivateDevices /></StripeGate>) },
+          { path: "switchmac", element: guard(<SwitchMac />) },
+          { path: "parentpin", element: guard(<ParentPin />) },
+          { path: "accountdetails", element: guard(<AccountDetails />) },
         ],
       },
+      // Phone page opened from the QR code on the TV (single-use token).
+      { path: "setup", element: <Setup /> },
+      { path: "termsCondition", element: <TermsCondition /> },
+      { path: "terms", element: <TermsCondition /> },
+      { path: "privacyPolicy", element: <PrivacyPolicy /> },
+      { path: "cookies", element: <PolicyPage page="Cookie_Policy" titleKey="footerCookies" /> },
+      { path: "refundPolicy", element: <PolicyPage page="Refund_Policy" titleKey="footerRefund" /> },
+      { path: "*", element: <NotFound /> },
     ],
-    {
-      basename: "/",
-    }
-  );
+  },
+]);
 
+function App() {
   return (
     <LanguageProvider>
-      <Elements stripe={stripePromise}>
-        <RouterProvider router={routes} />
-        <ToastContainer />
-      </Elements>
+      <RouterProvider router={router} />
+      <ToastContainer position="top-right" theme="dark" newestOnTop limit={3} />
     </LanguageProvider>
   );
 }

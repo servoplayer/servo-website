@@ -1,255 +1,171 @@
-import React, { useEffect, useState } from 'react'
-import styles from './ActivateDevices.module.css';
-import stripe from '../../assets/Image/Stripe-Logo1.png'
-import visa from '../../assets/Image/visa.webp';
-import { useLanguage } from '../../contexts/LanguageContext';
-import { CardElement, useElements, useStripe } from '@stripe/react-stripe-js';
+import { createContext, useContext, useEffect, useState } from 'react';
+import { CardElement, Elements, useElements, useStripe } from '@stripe/react-stripe-js';
+import { loadStripe } from '@stripe/stripe-js';
 import { toast } from 'react-toastify';
+import { CreditCard, Lock, ShieldCheck } from 'lucide-react';
+import { useLanguage } from '../../contexts/LanguageContext';
+import { getJson } from '../../lib/site';
+
+let stripeLoad = null;
+/** Loads Stripe once, only when the payment page is opened. Resolves to null when payments are not configured. */
+const loadStripeOnce = () => {
+  if (!stripeLoad) {
+    stripeLoad = getJson('/apiKey/getPublishableKey').then((res) => (res.ok && res.data?.key ? loadStripe(res.data.key) : null));
+  }
+  return stripeLoad;
+};
+
+export function StripeGate({ children }) {
+  const [state, setState] = useState({ ready: false, stripe: null });
+  useEffect(() => {
+    let alive = true;
+    loadStripeOnce().then((stripe) => alive && setState({ ready: true, stripe }));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return (
+    <Elements stripe={state.stripe} key={state.stripe ? 'stripe' : 'none'}>
+      <StripeStatus.Provider value={state}>{children}</StripeStatus.Provider>
+    </Elements>
+  );
+}
+
+const StripeStatus = createContext({ ready: false, stripe: null });
+import { portalRequest } from '../../lib/portalApi';
+import { FormField, Notice, PortalHeader } from '../site/ui';
+
+const formatMac = (value) =>
+  (value.replace(/[^a-zA-Z0-9]/g, '').slice(0, 12).match(/.{1,2}/g)?.join(':') || '');
+
+const cssColor = (name, fallback) => {
+  const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return v ? `rgb(${v.split(/\s+/).join(',')})` : fallback;
+};
+
+/**
+ * Pay for one year of SERVO Player on a device (Stripe card payment).
+ * 1. POST /subscription/pay  -> PaymentIntent for the device (amount set by the server)
+ * 2. Stripe confirms the card payment
+ * 3. POST /subscription/start with the PaymentIntent id (verified by the server)
+ */
 export default function ActivateDevices() {
   const stripe = useStripe();
   const elements = useElements();
-  const [payPopUp, setPayPopUp] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [isMacAddress, setIsMacAddress] = useState('');
-  const [price, setPrice] = useState(0);
-  const { langValue } = useLanguage();
-
-  function openPopup() {
-    if (price != 0) {
-      setPayPopUp(true)
-    } else {
-      toast.error("Price Subscription not available now, connect with the customer service")
-    }
-
-  }
-
-  const handlePayment = async (e) => {
-    e.preventDefault();
-    if (isMacAddress == '') {
-      toast.error("Mac address is Required")
-      return;
-    }
-    setIsLoading(true);
-
-    // Payment Intent
-    const response = await fetch('https://servo-back.onrender.com/subscription/pay', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'authorization': `servoM0${localStorage.getItem('authToken')}`
-      },
-      body: JSON.stringify({ amount: price * 100, macAddress: isMacAddress }), // Amount in cents
-    });
-    const data = await response.json();
-
-    const clientSecret = data.clientSecret
-    console.log(clientSecret);
-
-
-    // Make a payment with stripe
-    const cardElement = elements.getElement(CardElement);
-
-    const { error, paymentIntent } = await stripe.confirmCardPayment(clientSecret, {
-      payment_method: {
-        card: cardElement,
-        billing_details: {
-          name: isMacAddress,
-        }
-      }
-    });
-
-    if (error) {
-      toast.error(error.message, {
-        theme: "dark"
-      });
-      setIsLoading(false)
-    } else {
-      if (paymentIntent.status === 'succeeded') {
-        subscription();
-      }
-    }
-  };
-
-
-  const subscription = async () => {
-    try {
-      const response = await fetch(`https://servo-back.onrender.com/subscription/start`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'authorization': `servoM0${localStorage.getItem('authToken')}`
-        },
-        body: JSON.stringify({ subscriptionType: "yearly", cost: 10 })
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        toast.success(data.message, {
-          theme: 'dark'
-        })
-        setPayPopUp(false)
-        setIsMacAddress('')
-      } else {
-        switch (response.status) {
-          case 500:
-            toast.error(data.message, {
-              theme: "dark"
-            });
-          case 400:
-            toast.error(data.message, {
-              theme: "dark"
-            });
-          case 404:
-            toast.error(data.message, {
-              theme: "dark"
-            });
-            break;
-          default:
-            toast('An error occurred. Please try again.', {
-              theme: "dark"
-            });
-        }
-      }
-
-    } catch (err) {
-      console.error("Error Saving Faqs:", err);
-    } finally {
-      setIsLoading(false)
-    }
-  };
-
-  /////////////////////// START GET PRICE////////////////////
-  const getPrice = async () => {
-
-    try {
-      const response = await fetch(`https://servo-back.onrender.com/price/get`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
-
-      const data = await response.json();
-
-
-      if (response.ok) {
-        setPrice(data.subscriptionPrice.price);
-      } else {
-        switch (response.status) {
-          case 500:
-            console.log(data.message);
-
-          case 404:
-            console.log(data.message);
-
-            break;
-          default:
-            console.log('An error occurred. Please try again.');
-        }
-      }
-
-    } catch (err) {
-      console.error("Error Saving Content:", err);
-    } finally {
-      setIsLoading(false)
-    }
-  };
-
-
+  const payments = useContext(StripeStatus);
+  const { langValue: t } = useLanguage();
+  const [price, setPrice] = useState(null);
+  const [priceError, setPriceError] = useState(false);
+  const [mac, setMac] = useState(() => localStorage.getItem('macAddress') || '');
+  const [macError, setMacError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [done, setDone] = useState('');
 
   useEffect(() => {
-    getPrice()
-  }, [])
+    getJson('/price/get').then((res) => {
+      const p = Number(res.data?.subscriptionPrice?.price);
+      if (res.ok && p > 0) setPrice(p);
+      else setPriceError(true);
+    });
+  }, []);
 
+  const pay = async (e) => {
+    e.preventDefault();
+    setError('');
+    setDone('');
+    if (!/^([0-9a-z]{2}:){5}[0-9a-z]{2}$/i.test(mac)) {
+      setMacError(t.portalMacInvalid);
+      return;
+    }
+    if (!stripe || !elements) return;
+    setBusy(true);
 
-  /////////////////////////END GET PRICE///////////////////////////
+    const intent = await portalRequest('/subscription/pay', { method: 'POST', body: { macAddress: mac } });
+    if (!intent.ok || !intent.data?.clientSecret) {
+      setBusy(false);
+      setError(intent.message || t.portalActionError);
+      return;
+    }
 
+    const { error: stripeError, paymentIntent } = await stripe.confirmCardPayment(intent.data.clientSecret, {
+      payment_method: { card: elements.getElement(CardElement), billing_details: { name: mac } },
+    });
+    if (stripeError || paymentIntent?.status !== 'succeeded') {
+      setBusy(false);
+      setError(stripeError?.message || t.portalActionError);
+      return;
+    }
 
+    const start = await portalRequest('/subscription/start', { method: 'POST', body: { paymentIntentId: paymentIntent.id } });
+    setBusy(false);
+    if (start.ok) {
+      setDone(start.message);
+      toast.success(start.message);
+      elements.getElement(CardElement)?.clear();
+    } else {
+      // The card was charged; keep the reference so support can match the payment.
+      setError(`${start.message || t.portalActionError} (${paymentIntent.id})`);
+    }
+  };
 
-  useEffect(() => { }, [])
+  const priceLabel = price !== null ? new Intl.NumberFormat(undefined, { style: 'currency', currency: 'EUR' }).format(price) : '…';
+
   return (
     <>
-      <div className="max-w-lg w-full">
-        <h1 className="text-[#3C3C3C] text-3xl font-bold mb-5">{langValue['ActivateDevice']}</h1>
-        <div className="mb-5">
-          <h1 className="text-[#4548AC] text-2xl font-medium mb-5">{langValue['Price']} : {price}$</h1>
+      <PortalHeader title={t.ActivateDevice} />
+      <div className="grid gap-6 xl:grid-cols-5">
+        <div className="card relative overflow-hidden p-6 xl:col-span-2">
+          <div className="pointer-events-none absolute -end-16 -top-16 h-48 w-48 rounded-full bg-electric/20 blur-3xl" aria-hidden="true" />
+          <p className="text-sm font-semibold uppercase tracking-wider text-electric">{t.Price}</p>
+          <p className="mt-2 font-display text-4xl font-extrabold text-fg">{priceError ? '—' : priceLabel}</p>
+          <p className="mt-1 text-sm text-muted">{t.portalPlanLine}</p>
+          <ul className="mt-6 space-y-2 text-sm text-muted">
+            <li className="flex items-center gap-2"><ShieldCheck size={16} className="text-success" aria-hidden="true" /> Stripe</li>
+            <li className="flex items-center gap-2"><Lock size={16} className="text-success" aria-hidden="true" /> 3-D Secure</li>
+          </ul>
+          <p className="mt-6 text-xs text-subtle">
+            <span className="font-semibold text-warning">{t.noteOne}:</span> {t.noteDesc}
+          </p>
         </div>
-        <div className="flex flex-col items-start mb-5">
-          <h1 className="text-[#3C3C3C] text-2xl font-medium mb-5">{langValue['PaymentMethod']}</h1>
-          <div className='flex items-center gap-7'>
-            <a className='cursor-pointer'>
-              <img className='border py-2 px-3 rounded-2xl w-60' src={visa} alt="" srcset="" onClick={openPopup} />
-            </a>
 
-          </div>
-        </div>
-
-        <b className="text-[13px] block text-[#7D7E81]">
-          <span className="text-red-600">{langValue['noteOne']}: </span>
-          {langValue['noteDesc']}
-        </b>
-      </div>
-      {payPopUp ?
-        <div id="popup-modal" tabindex="-1" className="fixed backdrop-blur-sm z-[9999] top-0 left-0 right-0 flex justify-center items-center w-full h-screen bg-black bg-opacity-50 ">
-          <div className="relative p-4 w-full max-w-md max-h-full">
-            <div className="relative bg-white rounded-lg shadow-sm dark:bg-gray-700">
-              <div class="flex items-center justify-between p-4 md:p-5 border-b rounded-t dark:border-gray-600 border-gray-200">
-                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
-                  Checkout for susbscription
-                </h3>
-                <button type="button" onClick={() => setPayPopUp(false)} class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 ms-auto inline-flex justify-center items-center dark:hover:bg-gray-600 dark:hover:text-white" data-modal-toggle="crud-modal">
-                  <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
-                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6" />
-                  </svg>
-                  <span class="sr-only">Close modal</span>
-                </button>
-              </div>
-              <div className="p-4 md:p-5">
-                <form onSubmit={handlePayment}>
-                  <div className="grid gap-4 mb-4 grid-cols-2">
-                    <div className="col-span-2">
-                      <label htmlFor="macAddress" className="flex mb-2  font-medium text-gray-900 dark:text-white">Mac Address</label>
-                      <input type="text"
-                       onChange={(e) => {
-                        let input = e.target.value;
-                        input = input.replace(/[^a-zA-Z0-9]/g, '');
-                        const formatted = input.match(/.{1,2}/g)?.join(':') || '';
-                        setIsMacAddress(formatted);
-                      }}
-                        value={isMacAddress}
-                        name="macAddress"
-                        id="macAddress"
-                        className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-600 dark:border-gray-500 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" placeholder="Enter Your Mac Address" required="" />
-                    </div>
-                  </div>
-                  <CardElement
-                    options={{
-                      hidePostalCode: true,
-                      style: {
-                        base: {
-                          fontSize: '20px'
-                        },
-                        invalid: {
-                          color: 'red'
-                        }
-                      }
-                    }}
-                  />
-                  <button type="submit"
-                    onClick={handlePayment}
-                    className="text-white bg-blue-900 rounded-md w-full mt-4" disabled={isLoading}>
-                    {isLoading ?
-                      <i className='fas fa-spinner fa-spin text-2xl'></i>
-                      : 'Pay'}
-                  </button>
-                </form>
-
-              </div>
+        <form onSubmit={pay} noValidate className="card space-y-5 p-6 sm:p-8 xl:col-span-3">
+          {(priceError || (payments.ready && !payments.stripe)) && <Notice>{t.portalPriceMissing}</Notice>}
+          <Notice>{error}</Notice>
+          <Notice tone="success">{done}</Notice>
+          <FormField label={t.macAddressLabel || 'MAC address'} error={macError}>
+            {(f) => (
+              <input
+                {...f}
+                className="input font-mono"
+                dir="ltr"
+                value={mac}
+                onChange={(e) => { setMac(formatMac(e.target.value)); setMacError(''); }}
+                placeholder="00:1A:2B:3C:4D:5E"
+                autoComplete="off"
+              />
+            )}
+          </FormField>
+          <div>
+            <p className="label flex items-center gap-2"><CreditCard size={16} aria-hidden="true" /> {t.PaymentMethod}</p>
+            <div className="input py-3.5">
+              <CardElement
+                options={{
+                  hidePostalCode: true,
+                  style: {
+                    base: { fontSize: '16px', color: cssColor('--fg', '#f5f7f9'), '::placeholder': { color: cssColor('--subtle', '#6d7b8f') } },
+                    invalid: { color: cssColor('--danger', '#f14d4c') },
+                  },
+                }}
+              />
             </div>
           </div>
-        </div>
-        : ''}
+          <button type="submit" className="btn-primary w-full py-3.5" disabled={busy || !stripe || priceError || price === null}>
+            <Lock size={17} aria-hidden="true" />
+            {busy ? t.Saving : `${t.ActivateDevice} · ${priceLabel}`}
+          </button>
+        </form>
+      </div>
     </>
-  )
+  );
 }

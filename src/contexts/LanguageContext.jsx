@@ -1,7 +1,11 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
 import { Lang } from '../lang';
+import { SITE } from '../i18n/site';
+import { PORTAL } from '../i18n/portal';
 
 const LanguageContext = createContext();
+
+export const LANGUAGES = ['en', 'ar', 'es', 'pt'];
 
 export const useLanguage = () => {
   const context = useContext(LanguageContext);
@@ -11,17 +15,23 @@ export const useLanguage = () => {
   return context;
 };
 
+// The original copy (src/lang.jsx) with the redesigned sections' copy merged
+// on top; English fills any key a translation is missing.
+const buildCopy = (code) => ({
+  ...Lang.en, ...SITE.en, ...PORTAL.en,
+  ...(Lang[code] || {}), ...(SITE[code] || {}), ...(PORTAL[code] || {}),
+});
+
 export const LanguageProvider = ({ children }) => {
   const [selectedLanguage, setSelectedLanguage] = useState(() => {
-    return localStorage.getItem('lang') || 'en';
+    const saved = localStorage.getItem('lang');
+    return LANGUAGES.includes(saved) ? saved : 'en';
   });
 
-  const [langValue, setLangValue] = useState(Lang[selectedLanguage]);
+  const langValue = useMemo(() => buildCopy(selectedLanguage), [selectedLanguage]);
 
   useEffect(() => {
-    setLangValue(Lang[selectedLanguage]);
     localStorage.setItem('lang', selectedLanguage);
-    
     // Set document direction for RTL support
     const dir = selectedLanguage === 'ar' ? 'rtl' : 'ltr';
     document.documentElement.dir = dir;
@@ -29,7 +39,7 @@ export const LanguageProvider = ({ children }) => {
   }, [selectedLanguage]);
 
   const changeLanguage = (language) => {
-    setSelectedLanguage(language);
+    if (LANGUAGES.includes(language)) setSelectedLanguage(language);
   };
 
   const value = {

@@ -1,16 +1,38 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/src/assets/Image/logo.png" />
+    <link rel="icon" type="image/png" href="/src/assets/Image/servo-mark.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#070D14" />
+    <title>SERVO Player — Feel the Flow | Smart TV Media Player &amp; Reseller Packages</title>
+    <meta
+      name="description"
+      content="SERVO Player is a media player for Smart TVs with simple activation, smooth playback, AI-powered recommendations and professional tools for resellers."
+    />
+    <meta property="og:title" content="SERVO Player — Feel the Flow" />
+    <meta
+      property="og:description"
+      content="A smarter media player for Samsung and LG Smart TVs, with simple activation and a powerful reseller dashboard."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://servoplayer.com" />
+    <link rel="canonical" href="https://servoplayer.com" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&family=Oswald:wght@200..700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <title>Servo Player – Smart IPTV Streaming Experience</title>
+    <script type="text/javascript">
+      // Apply the saved theme before first paint (dark is the default).
+      (function () {
+        try {
+          var saved = localStorage.getItem("servo-theme");
+          if (saved === "light" || saved === "dark") document.documentElement.setAttribute("data-theme", saved);
+        } catch (e) {}
+      })();
+    </script>
     <script type="text/javascript">
       (function (l) {
         if (l.search[1] === "/") {
@@ -30,7 +52,7 @@
       })(window.location);
     </script>
   </head>
-  <body class="bg-dark-gradient">
+  <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

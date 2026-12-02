@@ -1,324 +1,266 @@
-import React, { useEffect, useState } from "react";
-import { Link, Link as ScrollLink, animateScroll } from "react-scroll";
-import {
-  NavLink,
-  Link as RouterLink,
-  useLocation,
-  useNavigate,
-} from "react-router-dom";
-import styles from "./Navbar.module.css";
-import flagEn from "../../assets/Image/FlagKingdom.svg";
-import flagAr from "../../assets/Image/egypt.png";
-import flagEs from "../../assets/Image/Flag_of_Spain.svg.png";
-import flagPt from "../../assets/Image/Flag_of_Portugal.svg.webp";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Check, ChevronDown, Globe, Menu, MessageCircle, Moon, Store, Sun, Tv, X } from "lucide-react";
 import { useLanguage } from "../../contexts/LanguageContext";
-import logo from "../../assets/Image/logo_with_text.png";
+import { useTheme } from "../../lib/useTheme";
+import { whatsappLink } from "../../lib/site";
+import logo from "../../assets/Image/servo-mark.png";
 
-export default function Navbar() {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const location = useLocation(); // To determine the current path
+const LANGS = [
+  { code: "en", label: "English", short: "EN" },
+  { code: "ar", label: "العربية", short: "AR" },
+  { code: "es", label: "Español", short: "ES" },
+  { code: "pt", label: "Português", short: "PT" },
+];
+
+const SECTIONS = [
+  { id: "home", key: "navHome" },
+  { id: "why", key: "navWhy" },
+  { id: "features", key: "navFeatures" },
+  { id: "how", key: "navHow" },
+  { id: "reseller", key: "navResellers" },
+  { id: "contact", key: "navContact" },
+];
+
+const isLoggedIn = () => Boolean(localStorage.getItem("authToken"));
+
+/** Scrolls to a home-page section, navigating home first when needed. */
+export function useSectionLink() {
+  const location = useLocation();
   const navigate = useNavigate();
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isDropdownOpen, setisDropdownOpen] = useState(false);
-  const { selectedLanguage, langValue, changeLanguage } = useLanguage();
+  return (id) => (event) => {
+    event?.preventDefault();
+    if (location.pathname !== "/") {
+      navigate(`/#${id}`);
+      return;
+    }
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      window.history.replaceState(null, "", id === "home" ? "/" : `/#${id}`);
+    }
+  };
+}
 
-  const checkAuth = () => {
-    const token = localStorage.getItem("authToken");
-    if (token) navigate("/manageplaylist");
-    return token ? true : false;
-  };
-
-  const languages = [
-    {
-      name: "English",
-      code: "en",
-      flag: `${flagEn}`,
-    },
-    {
-      name: "Arabic",
-      code: "ar",
-      flag: `${flagAr}`,
-    },
-    {
-      name: "Spanish",
-      code: "es",
-      flag: `${flagEs}`,
-    },
-    {
-      name: "Portugese",
-      code: "pt",
-      flag: `${flagPt}`,
-    },
-  ];
-  const handleLanguageChange = (language) => {
-    changeLanguage(language.code);
-  };
-  const toggleMenu = () => {
-    setIsMenuOpen((prev) => !prev);
-  };
+function LanguageMenu({ compact = false }) {
+  const { selectedLanguage, changeLanguage, langValue: t } = useLanguage();
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  const current = LANGS.find((l) => l.code === selectedLanguage) ?? LANGS[0];
 
   useEffect(() => {
-    const loggedIn = checkAuth();
-    setIsLoggedIn(loggedIn);
-  }, []);
-
-  // Function to handle scroll and routing
-  // Scrolls to a home-page section. Coming from another route, the home page shows its
-  // loader for about a second first, so keep looking for the section for up to 5 seconds.
-  const scrollToSection = (scrollTarget, attempt = 0) => {
-    const element = document.getElementById(scrollTarget);
-    if (element) {
-      animateScroll.scrollTo(
-        element.getBoundingClientRect().top + window.scrollY - 70,
-      );
-    } else if (attempt < 50) {
-      setTimeout(() => scrollToSection(scrollTarget, attempt + 1), 100);
-    }
-  };
-
-  const handleScrollOrRoute = (scrollTarget) => {
-    if (location.pathname !== "/" && location.pathname !== "") {
-      navigate("/");
-    }
-    scrollToSection(scrollTarget);
-  };
+    if (!open) return;
+    const onDown = (e) => !ref.current?.contains(e.target) && setOpen(false);
+    const onKey = (e) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
 
   return (
-    <nav
-      id="navbar"
-      className="fixed top-0 left-0 right-0 z-50 bg-[#0a0e1a]/95 backdrop-blur-sm border-b border-white/5"
-    >
-      <div className="max-w-screen-xl flex flex-wrap items-center justify-between mx-auto py-4 w-[90%]">
-        <div>
-          <NavLink
-            to="/"
-            className="flex items-center space-x-3 rtl:space-x-reverse"
-          >
-            <span className="text-white text-2xl">
-              <img src={logo} className="w-14" alt="wishtv" />
-            </span>
-          </NavLink>
-        </div>
-
-        <div className="flex items-center  md:order-2 space-x-1 md:space-x-0 rtl:space-x-reverse">
-          <div className="relative inline-block text-left">
-            <div
-              className="flex items-center space-x-2 cursor-pointer"
-              onClick={() => setisDropdownOpen(!isDropdownOpen)}
-            >
-              <img
-                src={
-                  languages.find((lang) => lang.code === selectedLanguage)?.flag
-                }
-                alt="Flag"
-                className="w-5 h-5 rounded-sm mt-[5px] ml-[5px]"
-              />
-              <span className="text-gray-700 font-medium">
-                {languages.find((lang) => lang.code === selectedLanguage)?.code}
-              </span>
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-4 w-4 text-gray-500"
-                viewBox="0 0 20 20"
-                fill="currentColor"
-              >
-                <path
-                  fillRule="evenodd"
-                  d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                  clipRule="evenodd"
-                />
-              </svg>
-            </div>
-
-            {isDropdownOpen && (
-              <div className="absolute mt-2 w-[7.5rem] bg-white border rounded-md shadow-lg">
-                {languages.map((language) => (
-                  <div
-                    key={language.code}
-                    className={`flex items-center p-2 cursor-pointer hover:bg-gray-100 ${
-                      selectedLanguage === language.name
-                        ? "bg-blue-100 text-blue-700"
-                        : ""
-                    }`}
-                    onClick={() => handleLanguageChange(language)}
-                  >
-                    <img
-                      src={language.flag}
-                      alt={language.name}
-                      className="w-5 h-5 rounded-sm mr-2"
-                    />
-                    <span className="text-gray-700">{language.name}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <div className="flex justify-between items-center">
-            <button
-              data-collapse-toggle="navbar-language"
-              type="button"
-              className="inline-flex items-center p-2 w-10 h-10 justify-center text-sm text-gray-300 rounded-lg md:hidden hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-600"
-              aria-controls="navbar-language"
-              aria-expanded={isMenuOpen ? "true" : "false"}
-              onClick={toggleMenu}
-            >
-              <span className="sr-only">Open main menu</span>
-              <svg
-                className="w-5 h-5"
-                aria-hidden="true"
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 17 14"
-              >
-                <path
-                  stroke="currentColor"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M1 1h15M1 7h15M1 13h15"
-                />
-              </svg>
-            </button>
-          </div>
-        </div>
-
-        <div
-          className={`p-3 items-center justify-between ${
-            isMenuOpen ? "block" : "hidden"
-          } w-full md:flex md:w-auto`}
-          id="navbar-language"
+    <div className="relative" ref={ref}>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label={`${t.navLanguage}: ${current.label}`}
+        className="btn-ghost btn-sm gap-1.5"
+      >
+        <Globe size={16} aria-hidden="true" />
+        <span className="text-xs font-bold">{current.short}</span>
+        {!compact && <ChevronDown size={14} aria-hidden="true" className={`transition-transform ${open ? "rotate-180" : ""}`} />}
+      </button>
+      {open && (
+        <ul
+          role="listbox"
+          aria-label={t.navLanguage}
+          className="absolute end-0 top-full z-50 mt-2 w-44 animate-fade-up overflow-hidden rounded-xl border border-line bg-card p-1 shadow-2xl"
         >
-          <ul
-            className={`${styles.header_links} flex flex-col items-start md:items-center font-medium gap-y-3 p-4 md:p-0 mt-4 rounded-lg md:space-x-8 rtl:space-x-reverse md:flex-row md:mt-0 md:border-0 dark:bg-gray-800 md:dark:bg-gray-900 dark:border-gray-700`}
-          >
-            <li>
-              <ScrollLink
-                to="home"
-                smooth={true}
-                offset={-70}
-                duration={500}
+          {LANGS.map((l) => (
+            <li key={l.code}>
+              <button
+                type="button"
+                role="option"
+                aria-selected={l.code === selectedLanguage}
                 onClick={() => {
-                  handleScrollOrRoute("home");
-                  setIsMenuOpen(false);
+                  changeLanguage(l.code);
+                  setOpen(false);
                 }}
-                className="text-white cursor-pointer"
+                className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm text-fg hover:bg-surface-2"
               >
-                {langValue["home"]}
-              </ScrollLink>
+                <span>{l.label}</span>
+                {l.code === selectedLanguage && <Check size={15} className="text-electric" aria-hidden="true" />}
+              </button>
             </li>
-            <li>
-              <ScrollLink
-                to="features"
-                smooth={true}
-                offset={-70}
-                duration={500}
-                onClick={() => {
-                  handleScrollOrRoute("features");
-                  setIsMenuOpen(false);
-                }}
-                className="text-white cursor-pointer"
-              >
-                {langValue["features"]}
-              </ScrollLink>
-            </li>
-            <li>
-              <ScrollLink
-                to="how-it-works"
-                smooth={true}
-                offset={-70}
-                duration={500}
-                onClick={() => {
-                  handleScrollOrRoute("how-it-works");
-                  setIsMenuOpen(false);
-                }}
-                className="text-white cursor-pointer"
-              >
-                {langValue["howitworks"]}
-              </ScrollLink>
-            </li>
-            <li>
-              <ScrollLink
-                to="contact"
-                smooth={true}
-                offset={-70}
-                duration={500}
-                onClick={() => {
-                  handleScrollOrRoute("contact");
-                  setIsMenuOpen(false);
-                }}
-                className="text-white cursor-pointer"
-              >
-                {langValue["contact"]}
-              </ScrollLink>
-            </li>
-            <li>
-              <NavLink
-                to="privacyPolicy"
-                className="text-white cursor-pointer"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                Privacy Policy
-              </NavLink>
-            </li>
-            <li>
-              <a
-                href="/#reseller"
-                onClick={(event) => {
-                  event.preventDefault();
-                  handleScrollOrRoute("reseller");
-                  setIsMenuOpen(false);
-                }}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#1CF1FF]/70 px-4 py-1.5 font-semibold text-[#1CF1FF] hover:bg-[#1CF1FF]/10 transition-colors whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1CF1FF]"
-              >
-                <i className="ri-store-2-line" aria-hidden="true"></i>
-                {langValue["becomeReseller"]}
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+export default function Navbar() {
+  const { langValue: t } = useLanguage();
+  const { dark, toggle } = useTheme();
+  const location = useLocation();
+  const goTo = useSectionLink();
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [active, setActive] = useState("home");
+  const loggedIn = isLoggedIn();
+  const onHome = location.pathname === "/";
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Highlight the section currently in view (home page only).
+  useEffect(() => {
+    if (!onHome || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => e.isIntersecting && setActive(e.target.id));
+      },
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    const timer = setTimeout(() => {
+      SECTIONS.forEach((s) => {
+        const el = document.getElementById(s.id);
+        if (el) observer.observe(el);
+      });
+    }, 0);
+    return () => {
+      clearTimeout(timer);
+      observer.disconnect();
+    };
+  }, [onHome]);
+
+  useEffect(() => setMenuOpen(false), [location.pathname, location.hash]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e) => e.key === "Escape" && setMenuOpen(false);
+    document.addEventListener("keydown", onKey);
+    const { overflow } = document.body.style;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = overflow;
+    };
+  }, [menuOpen]);
+
+  const accountLink = loggedIn ? "/manageplaylist" : "/login";
+  const linkCls = (id) =>
+    `relative rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+      onHome && active === id ? "text-fg" : "text-muted hover:text-fg"
+    }`;
+
+  return (
+    <header
+      id="navbar"
+      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
+        scrolled || menuOpen ? "border-b border-line/70 bg-canvas/80 backdrop-blur-xl" : "border-b border-transparent"
+      }`}
+    >
+      <nav className="container-site flex h-16 items-center gap-3 lg:h-[72px]" aria-label="Main">
+        <Link to="/" onClick={goTo("home")} className="flex shrink-0 items-center gap-2.5" aria-label="SERVO Player home">
+          <img src={logo} alt="" className="h-9 w-9 object-contain drop-shadow-[0_6px_16px_rgba(0,184,241,0.35)]" />
+          <span className="font-display text-lg font-extrabold tracking-tight text-fg">SERVO</span>
+        </Link>
+
+        <ul className="mx-auto hidden items-center gap-0.5 xl:flex">
+          {SECTIONS.map((s) => (
+            <li key={s.id}>
+              <a href={`/#${s.id}`} onClick={goTo(s.id)} className={linkCls(s.id)} aria-current={onHome && active === s.id ? "true" : undefined}>
+                {t[s.key]}
+                {onHome && active === s.id && <span className="absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full bg-gradient-brand" aria-hidden="true" />}
               </a>
             </li>
-            <li>
-              {isLoggedIn ? (
-                <NavLink
-                  to="manageplaylist"
-                  className="text-white cursor-pointer"
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  {langValue["ManagePlaylistTitle"]}
-                </NavLink>
-              ) : (
-                <NavLink
-                  to="login"
-                  className="text-white/70 hover:text-white cursor-pointer transition-colors"
-                  onClick={() => {
-                    checkAuth();
-                    setIsMenuOpen(false);
-                  }}
-                  title={langValue["Login"]}
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    strokeWidth={1.5}
-                    stroke="currentColor"
-                    width="22"
-                    height="22"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"
-                    />
-                  </svg>
-                </NavLink>
-              )}
-            </li>
-          </ul>
+          ))}
+        </ul>
+
+        <div className="ms-auto flex items-center gap-1 xl:ms-0">
+          <LanguageMenu />
+          <button type="button" onClick={toggle} className="btn-ghost btn-sm" aria-label={dark ? t.themeToLight : t.themeToDark}>
+            {dark ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
+          </button>
+          <a
+            href={whatsappLink(t.waGreeting)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-ghost btn-sm hidden text-whatsapp sm:inline-flex"
+            aria-label={t.contactWhatsapp}
+          >
+            <MessageCircle size={18} aria-hidden="true" />
+          </a>
+          <Link to={accountLink} className="btn-secondary btn-sm hidden md:inline-flex">
+            <Tv size={16} aria-hidden="true" />
+            {loggedIn ? t.navMyAccount : t.navActivate}
+          </Link>
+          <a href="/#reseller" onClick={goTo("reseller")} className="btn-primary btn-sm hidden lg:inline-flex">
+            <Store size={16} aria-hidden="true" />
+            {t.becomeReseller}
+          </a>
+          <button
+            type="button"
+            onClick={() => setMenuOpen((o) => !o)}
+            className="btn-ghost btn-sm xl:hidden"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            aria-label={menuOpen ? t.navClose : t.navMenu}
+          >
+            {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+          </button>
         </div>
-      </div>
+      </nav>
 
-      {/* Mobile Menu Button */}
-
-      {/* Menu Items */}
-    </nav>
+      {menuOpen && (
+        <div id="mobile-menu" className="h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-canvas/95 backdrop-blur-xl xl:hidden">
+          <div className="container-site flex flex-col gap-1 py-6">
+            {SECTIONS.map((s) => (
+              <a
+                key={s.id}
+                href={`/#${s.id}`}
+                onClick={(e) => {
+                  goTo(s.id)(e);
+                  setMenuOpen(false);
+                }}
+                className="rounded-xl px-4 py-3 text-lg font-semibold text-fg hover:bg-surface-2"
+              >
+                {t[s.key]}
+              </a>
+            ))}
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <Link to={accountLink} className="btn-secondary">
+                <Tv size={18} aria-hidden="true" />
+                {loggedIn ? t.navMyAccount : t.navActivate}
+              </Link>
+              <a
+                href="/#reseller"
+                onClick={(e) => {
+                  goTo("reseller")(e);
+                  setMenuOpen(false);
+                }}
+                className="btn-primary"
+              >
+                <Store size={18} aria-hidden="true" />
+                {t.becomeReseller}
+              </a>
+              <a href={whatsappLink(t.waGreeting)} target="_blank" rel="noopener noreferrer" className="btn-whatsapp sm:col-span-2">
+                <MessageCircle size={18} aria-hidden="true" />
+                {t.contactWhatsapp}
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
+    </header>
   );
 }

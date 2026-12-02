@@ -1,157 +1,160 @@
+import { useState } from "react";
+import { Clock3, Headphones, Mail, MessageCircle, Phone, Send } from "lucide-react";
 import { useLanguage } from "../../contexts/LanguageContext";
+import Reveal, { SectionHeader } from "../site/Reveal";
+import { CONTACT, whatsappLink } from "../../lib/site";
 
+const EMPTY = { name: "", email: "", inquiry: "", message: "" };
+const INQUIRIES = ["formInquiryGeneral", "formInquirySupport", "formInquiryReseller", "formInquiryPartner", "formInquiryOther"];
+
+export function validateContact(v) {
+  const e = {};
+  if (!v.name.trim()) e.name = "formErrName";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email.trim())) e.email = "formErrEmail";
+  if (!v.inquiry) e.inquiry = "formErrInquiry";
+  if (v.message.trim().length < 10) e.message = "formErrMessage";
+  return e;
+}
+
+/**
+ * "Let's Talk": contact details plus a form that opens WhatsApp with the
+ * message prefilled (the same channel the team already answers). Reseller
+ * applications keep their own form in the Reseller section.
+ */
 export default function Contact() {
-  const { langValue } = useLanguage();
+  const { langValue: t } = useLanguage();
+  const [values, setValues] = useState(EMPTY);
+  const [errors, setErrors] = useState({});
+  const [sent, setSent] = useState(false);
+
+  const set = (key) => (e) => {
+    setValues((v) => ({ ...v, [key]: e.target.value }));
+    setErrors((x) => ({ ...x, [key]: undefined }));
+    setSent(false);
+  };
+
+  const submit = (e) => {
+    e.preventDefault();
+    const found = validateContact(values);
+    setErrors(found);
+    if (Object.keys(found).length) {
+      document.getElementById(`contact-${Object.keys(found)[0]}`)?.focus();
+      return;
+    }
+    const text = [
+      `${t.formName}: ${values.name.trim()}`,
+      `${t.formEmail}: ${values.email.trim()}`,
+      `${t.formInquiry}: ${t[values.inquiry]}`,
+      "",
+      values.message.trim(),
+    ].join("\n");
+    window.open(whatsappLink(text), "_blank", "noopener,noreferrer");
+    setSent(true);
+  };
+
+  const details = [
+    { icon: MessageCircle, label: t.contactWhatsapp, value: CONTACT.phones[1].display, href: whatsappLink(t.waGreeting), external: true, tone: "text-whatsapp bg-whatsapp/15" },
+    { icon: Mail, label: t.contactEmailLabel, value: CONTACT.email, href: `mailto:${CONTACT.email}` },
+    { icon: Phone, label: t.contactPhoneLabel, value: CONTACT.phones[0].display, href: `tel:${CONTACT.phones[0].tel}` },
+    { icon: Headphones, label: t.contactSupportLabel, value: t.contactSupportValue },
+    { icon: Clock3, label: t.contactResponseLabel, value: t.contactResponseValue },
+  ];
+
+  const field = (key) => ({
+    id: `contact-${key}`,
+    value: values[key],
+    onChange: set(key),
+    "aria-invalid": errors[key] ? true : undefined,
+    "aria-describedby": errors[key] ? `contact-${key}-error` : undefined,
+  });
+  const err = (key) =>
+    errors[key] && (
+      <p id={`contact-${key}-error`} className="mt-1.5 text-sm text-danger">
+        {t[errors[key]]}
+      </p>
+    );
+
   return (
-    <section id="contact" className="py-24 relative">
-      <div className="container mx-auto px-6">
-        <div className="max-w-6xl mx-auto">
-          {/* Section Header */}
-          <div className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">
-              {langValue["contactTitle"]}
-            </h2>
-            <p className="text-xl text-white/70">
-              {langValue["contactSubtitle"]}
-            </p>
-          </div>
-
-          {/* Grid Layout */}
-          <div className="grid md:grid-cols-2 gap-12">
-            {/* Contact Info */}
-            <div>
-              <div className="bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-md rounded-3xl p-8 border border-white/20 h-full">
-                <h3 className="text-2xl font-bold text-white mb-8">
-                  {langValue["contactGetInTouch"]}
-                </h3>
-
-                <div className="space-y-6">
-                  {/* Email */}
-                  <div className="flex items-start gap-4">
-                    <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-gradient-to-br from-[#0066CC] to-[#1CF1FF] flex items-center justify-center">
-                      <i className="ri-mail-line text-2xl text-white"></i>
-                    </div>
-                    <div>
-                      <div className="text-white/60 text-sm mb-1">
-                        {langValue["contactEmail"]}
-                      </div>
-                      <div className="text-white font-semibold">
-                        servoplayer4@gmail.com
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Phone */}
-                  <div className="flex items-start gap-4">
-                    <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-gradient-to-br from-[#0066CC] to-[#1CF1FF] flex items-center justify-center">
-                      <i className="ri-phone-line text-2xl text-white"></i>
-                    </div>
-                    <div>
-                      <div className="text-white/60 text-sm mb-1">
-                        {langValue["phoneLabel"] || "Phone"}
-                      </div>
-                      <a href="tel:+971547174492" className="block text-white font-semibold hover:text-[#1CF1FF] transition-colors">+971 547 174 492</a>
-                      <a href="tel:+201224906650" className="block text-white font-semibold hover:text-[#1CF1FF] transition-colors">+201 224 906 650</a>
-                    </div>
-                  </div>
-
-                  {/* Support */}
-                  <div className="flex items-start gap-4">
-                    <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-gradient-to-br from-[#0066CC] to-[#1CF1FF] flex items-center justify-center">
-                      <i className="ri-customer-service-2-line text-2xl text-white"></i>
-                    </div>
-                    <div>
-                      <div className="text-white/60 text-sm mb-1">
-                        {langValue["contactSupport"]}
-                      </div>
-                      <div className="text-white font-semibold">
-                        {langValue["contactSupportAvailable"]}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Response Time */}
-                  <div className="flex items-start gap-4">
-                    <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-gradient-to-br from-[#0066CC] to-[#1CF1FF] flex items-center justify-center">
-                      <i className="ri-time-line text-2xl text-white"></i>
-                    </div>
-                    <div>
-                      <div className="text-white/60 text-sm mb-1">
-                        {langValue["contactResponseTime"]}
-                      </div>
-                      <div className="text-white font-semibold">
-                        {langValue["contactResponseTimeValue"]}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Social Links */}
-                {/* <div className="mt-12 pt-8 border-t border-white/10">
-                  <h4 className="text-white font-semibold mb-4">
-                    {langValue["contactFollowUs"]}
-                  </h4>
-                  <div className="flex gap-3">
-                    {[
-                      "ri-facebook-fill",
-                      "ri-twitter-x-line",
-                      "ri-instagram-line",
-                      "ri-linkedin-fill",
-                    ].map((icon) => (
-                      <button
-                        key={icon}
-                        className="w-12 h-12 rounded-full bg-white/10 hover:bg-gradient-to-br hover:from-[#0066CC] hover:to-[#1CF1FF] flex items-center justify-center transition-all duration-300 cursor-pointer"
-                      >
-                        <i className={`${icon} text-xl text-white`}></i>
-                      </button>
-                    ))}
-                  </div>
-                </div> */}
-              </div>
-            </div>
-
-            {/* Reseller applications are handled by the form in the Reseller section (#reseller). */}
-            <div>
-              <div className="bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-md rounded-3xl p-8 border border-white/20 h-full flex flex-col">
-                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#1CF1FF]/10 text-[#1CF1FF]">
-                  <i className="ri-store-2-line text-2xl" aria-hidden="true"></i>
-                </span>
-                <h3 className="mt-6 text-2xl font-bold text-white">
-                  {langValue["contactResellerTitle"]}
-                </h3>
-                <p className="mt-3 text-white/70 leading-relaxed">
-                  {langValue["contactResellerText"]}
-                </p>
-                <ul className="mt-6 space-y-3">
-                  {["resellerBenefitOfficial", "resellerBenefitActivate", "resellerBenefitManage", "resellerBenefitSupport"].map((key) => (
-                    <li key={key} className="flex items-start gap-3 text-white/85">
-                      <i className="ri-check-line mt-0.5 text-lg text-[#1CF1FF]" aria-hidden="true"></i>
-                      <span>{langValue[key]}</span>
-                    </li>
-                  ))}
-                </ul>
+    <section id="contact" className="section border-t border-line/60">
+      <div className="container-site">
+        <SectionHeader eyebrow={t.contactEyebrow} title={t.contactHeading} subtitle={t.contactSub} />
+        <div className="mt-14 grid gap-6 lg:grid-cols-5">
+          <Reveal className="space-y-3 lg:col-span-2">
+            {details.map((d) => {
+              const body = (
+                <>
+                  <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${d.tone ?? "bg-electric/10 text-electric"}`}>
+                    <d.icon size={20} aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-sm text-muted">{d.label}</span>
+                    <span className="block truncate font-semibold text-fg" dir="ltr">{d.value}</span>
+                  </span>
+                </>
+              );
+              return d.href ? (
                 <a
-                  href="#reseller-form"
-                  className="mt-8 inline-flex items-center justify-center gap-2 self-start rounded-lg bg-gradient-to-r from-[#0066CC] to-[#1CF1FF] px-7 py-3.5 font-bold text-white hover:shadow-lg hover:shadow-[#1CF1FF]/30 transition-shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  key={d.label}
+                  href={d.href}
+                  {...(d.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                  className="card card-hover flex items-center gap-4 p-4"
                 >
-                  {langValue["becomeReseller"]}
-                  <i className="ri-arrow-right-line rtl:rotate-180" aria-hidden="true"></i>
+                  {body}
                 </a>
-                <div className="mt-auto pt-8">
-                  <div className="border-t border-white/10 pt-6 flex flex-col sm:flex-row sm:items-center gap-3 sm:justify-between">
-                    <p className="text-sm text-white/60">{langValue["contactOtherQuestions"]}</p>
-                    <a
-                      href="mailto:servoplayer4@gmail.com"
-                      className="inline-flex items-center gap-2 text-sm font-semibold text-white hover:text-[#1CF1FF] transition-colors whitespace-nowrap"
-                    >
-                      <i className="ri-mail-line" aria-hidden="true"></i>
-                      {langValue["contactEmailUs"]}
-                    </a>
-                  </div>
+              ) : (
+                <div key={d.label} className="card flex items-center gap-4 p-4">
+                  {body}
+                </div>
+              );
+            })}
+          </Reveal>
+
+          <Reveal delay={100} className="lg:col-span-3">
+            <form onSubmit={submit} noValidate className="card p-6 sm:p-8">
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="contact-name" className="label">{t.formName}</label>
+                  <input {...field("name")} className="input" autoComplete="name" />
+                  {err("name")}
+                </div>
+                <div>
+                  <label htmlFor="contact-email" className="label">{t.formEmail}</label>
+                  <input {...field("email")} type="email" className="input" autoComplete="email" dir="ltr" />
+                  {err("email")}
+                </div>
+                <div className="sm:col-span-2">
+                  <label htmlFor="contact-inquiry" className="label">{t.formInquiry}</label>
+                  <select {...field("inquiry")} className="input">
+                    <option value="">{t.formInquirySelect}</option>
+                    {INQUIRIES.map((k) => (
+                      <option key={k} value={k}>{t[k]}</option>
+                    ))}
+                  </select>
+                  {err("inquiry")}
+                </div>
+                <div className="sm:col-span-2">
+                  <label htmlFor="contact-message" className="label">{t.formMessage}</label>
+                  <textarea {...field("message")} rows={5} className="input resize-y" maxLength={1500} />
+                  {err("message")}
                 </div>
               </div>
-            </div>
-          </div>
+              <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-sm text-subtle">
+                  {t.formNote}{" "}
+                  <a href={`mailto:${CONTACT.email}`} className="font-semibold text-electric hover:underline" dir="ltr">{CONTACT.email}</a>
+                </p>
+                <button type="submit" className="btn-whatsapp shrink-0 px-6 py-3.5">
+                  <Send size={18} className="rtl:-scale-x-100" aria-hidden="true" />
+                  {t.formSend}
+                </button>
+              </div>
+              {sent && (
+                <p role="status" className="mt-4 rounded-xl border border-success/30 bg-success/10 px-4 py-3 text-sm font-medium text-success">
+                  {t.formOpened}
+                </p>
+              )}
+            </form>
+          </Reveal>
         </div>
       </div>
     </section>

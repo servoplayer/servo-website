@@ -1,7 +1,7 @@
 // Sends a reseller application to the backend (servo-backend: POST /resellerApplication/apply).
 // The backend owns the recipient address and the email provider credentials; nothing
 // secret lives in the website.
-const API_BASE = import.meta.env.VITE_API_URL || "https://servo-back.onrender.com";
+import { API_BASE } from "../../lib/site";
 const TIMEOUT_MS = 40000;
 
 /**

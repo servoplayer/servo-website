@@ -1,96 +1,55 @@
-import React, { useEffect, useState } from 'react';
-import styles from './SwitchMac.module.css';
+import { useState } from 'react';
+import { Repeat } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
-import { toast } from 'react-toastify';
+import { portalApi } from '../../lib/portalApi';
+import { FormField, Notice, PortalHeader } from '../site/ui';
 
+const formatMac = (value) =>
+  (value.replace(/[^a-zA-Z0-9]/g, '').slice(0, 12).match(/.{1,2}/g)?.join(':') || '');
+
+/**
+ * Moves this account's playlists and subscription to another device
+ * (POST /user/switch on the SERVO API; it used to post to a different host).
+ */
 export default function SwitchMac() {
-    const [mac_address, setMacAddress] = useState(''); // State for the new MAC address
-    const [isLoading, setIsLoading] = useState(false);
-    const { langValue } = useLanguage();
-    // Effect to run on component mount (if needed)
-    useEffect(() => { }, []);
+  const { langValue: t } = useLanguage();
+  const [mac, setMac] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [done, setDone] = useState('');
 
-    // Handle form submission
-    const handleSubmit = async (e) => {
-        setIsLoading(true)
-        e.preventDefault(); // Prevent the default form submission behavior
+  const submit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setDone('');
+    if (!/^([0-9a-z]{2}:){5}[0-9a-z]{2}$/i.test(mac)) return setError(t.portalMacInvalid);
+    setBusy(true);
+    const res = await portalApi.switchMac(mac);
+    setBusy(false);
+    if (res.ok) {
+      setDone(res.message || t.portalSwitchDone);
+      setMac('');
+    } else {
+      setError(res.message || t.portalActionError);
+    }
+  };
 
-        const body = {
-            macAddress: mac_address,
-        };
-
-        try {
-            const response = await fetch('https://novatv.onrender.com/user/switch', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'authorization': `servoM0${localStorage.getItem('authToken')}`
-                },
-                body: JSON.stringify(body),
-            });
-
-
-
-            const data = await response.json();
-            if (!response.ok) {
-                toast(data.message, {
-                    theme: 'dark'
-                })
-            } else {
-                toast(data.message ,{
-                    theme : 'dark'
-                })
-            }
-            console.log('Success:', data);
-            setMacAddress('')
-        } catch (error) {
-            console.error('Error:', error);
-        } finally {
-            setIsLoading(false)
-        }
-    };
-
-    return (
-        <>
-            <form className="max-w-lg w-full" onSubmit={handleSubmit}>
-                <h1 className="text-[#3C3C3C] text-3xl font-bold mb-5">{langValue['SwitchDevice']}</h1>
-
-                <p className='text-[#3C3C3C] font-medium'>
-                    {langValue['transferMacAddress']}</p>
-                <div className="mb-5 mt-10">
-                    <label htmlFor="new-mac" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
-                        {langValue['newMacAddress']} <span className='text-[#a1a1a1]'>{langValue['MaxLength']}: 17</span>
-                    </label>
-                    <input
-                        input
-                        type="text"
-                        id="macAddress"
-                        value={mac_address}
-                        onChange={(e) => {
-                            let input = e.target.value;
-                            input = input.replace(/[^a-zA-Z0-9]/g, '');
-                            const formatted = input.match(/.{1,2}/g)?.join(':') || '';
-                            setMacAddress(formatted);
-                        }}
-                        className="bg-[#F5F5F5] border-0 text-gray-900 text-sm rounded-lg block w-full p-2.5"
-                        required
-
-                    />
-                </div>
-                <b className="text-[13px] block text-[#7D7E81]">
-                    <span className="text-red-600">{langValue['noteTwo']}:</span>
-                    {langValue["noteDescTwo"]}
-                </b>
-                <br />
-                <center>
-                    <button onClick={handleSubmit} type="submit" className="text-white bg-[#D8A529] font-medium rounded-lg text-xm w-[205px]">
-                        {isLoading ?
-                            <i className='fas fa-spinner fa-spin text-2xl'></i>
-                            : langValue['Save']}
-
-                    </button>
-                </center>
-            </form>
-        </>
-    );
+  return (
+    <>
+      <PortalHeader title={t.SwitchDevice} description={t.transferMacAddress} />
+      <form onSubmit={submit} noValidate className="card max-w-xl space-y-5 p-6 sm:p-8">
+        <Notice>{error}</Notice>
+        <Notice tone="success">{done}</Notice>
+        <FormField label={t.newMacAddress} hint="00:1A:2B:3C:4D:5E">
+          {(f) => <input {...f} className="input font-mono" dir="ltr" value={mac} onChange={(e) => setMac(formatMac(e.target.value))} autoComplete="off" />}
+        </FormField>
+        <p className="text-sm text-muted">
+          <span className="font-semibold text-warning">{t.noteTwo}:</span> {t.noteDescTwo}
+        </p>
+        <button type="submit" className="btn-primary" disabled={busy}>
+          <Repeat size={17} aria-hidden="true" /> {busy ? t.Saving : t.Save}
+        </button>
+      </form>
+    </>
+  );
 }

@@ -1,85 +1,68 @@
-import React, { useEffect, useState } from 'react'
-import styles from './AccountDetails.module.css';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { CalendarCheck2, CalendarX2, CircleDot, Cpu, RotateCw } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
-import { toast } from 'react-toastify';
+import { portalApi } from '../../lib/portalApi';
+import { Notice, PortalHeader } from '../site/ui';
 
+/** Device and subscription status (GET /user/userInfo). */
 export default function AccountDetails() {
-  const { langValue } = useLanguage();
-  const [macAddress, setMacAddress] = useState("");
-  const [isSubscribed, setIsSubscribed] = useState("");
-  const [startDate, setStartDate] = useState("");
-  const [endDate, setEndDate] = useState("");
+  const { langValue: t } = useLanguage();
+  const [state, setState] = useState({ loading: true, error: '', data: null });
 
-  //////////////////////START GET FAQS////////////////////////////////
-  const getAccountDetails = async () => {
-
-    try {
-      const response = await fetch(`https://servo-back.onrender.com/user/userInfo`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          'authorization': `servoM0${localStorage.getItem('authToken')}`
-        },
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        setMacAddress(data.macAddress)
-        setIsSubscribed(data.isSubscribed)
-        setStartDate(data.startDate)
-        setEndDate(data.endDate)
-        console.log(data);
-
-      } else {
-        switch (response.status) {
-          case 500:
-            toast.error(data.message, {
-              theme: "dark"
-            });
-            break;
-          default:
-            toast('An error occurred. Please try again.',{
-              theme : 'dark'
-            });
-        }
-      }
-
-    } catch (err) {
-      console.error("Error Saving Content:", err);
-    } finally {
-    }
+  const load = async () => {
+    setState((s) => ({ ...s, loading: true, error: '' }));
+    const res = await portalApi.userInfo();
+    setState({ loading: false, error: res.ok ? '' : res.message || t.portalLoadError, data: res.ok ? res.data : null });
   };
+
   useEffect(() => {
-    getAccountDetails()
-  }, [])
-  ////////////////////////END GET FAQS//////////////////////////////// 
-  useEffect(() => { }, [])
+    load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const d = state.data;
+  const rows = d
+    ? [
+        { icon: Cpu, label: t.portalDevice, value: d.macAddress, mono: true },
+        { icon: CircleDot, label: t.Status, value: d.isSubscribed ? t.portalActive : '—', tone: d.isSubscribed ? 'text-success' : 'text-muted' },
+        { icon: CalendarCheck2, label: t.CreationDate, value: d.startDate || '—' },
+        { icon: CalendarX2, label: t.ExpirationDate, value: d.endDate || '—' },
+      ]
+    : [];
+
   return (
     <>
-      <div className='max-w-lg w-full'>
-        <h1 className="text-[#3C3C3C] text-3xl font-bold mb-5">{langValue['AccountDetailstTitle']}</h1>
-
-        <div className="AccInfo flex flex-col gap-3 mt-16">
-          <div className="macAddress AccDetails">
-            <span className='text-[#3C3C3C] text-xl font-bold'>Mac Address:</span>
-            <span className='text-[#3C3C3C] font-medium'>{macAddress ? macAddress : '-'}</span>
-          </div>
-          <div className="Status AccDetails">
-            <span className='text-[#3C3C3C] text-xl font-bold'>{langValue['Status']}:</span>
-            <span className={`font-medium ${isSubscribed ? 'text-[#07C548]' : 'text-red-500'}`}>
-              {isSubscribed ? 'Active' : 'Inactive'}</span>
-          </div>
-          <div className="creationDate AccDetails">
-            <span className='text-[#3C3C3C] text-xl font-bold'>{langValue['CreationDate']}:</span>
-            <span className='text-[#3C3C3C] font-medium'>{startDate ? startDate : '-'}</span>
-          </div>
-          <div className="ExpirationDate AccDetails">
-            <span className='text-[#3C3C3C] text-xl font-bold'>{langValue['ExpirationDate']}:</span>
-            <span className='text-[#3C3C3C] font-medium'>{endDate ? endDate : '-'}</span>
-          </div>
+      <PortalHeader title={t.AccountDetailsTitle || t.AccountDetails} />
+      {state.loading ? (
+        <div className="grid gap-4 sm:grid-cols-2">
+          {[0, 1, 2, 3].map((i) => <div key={i} className="card h-24 animate-pulse" />)}
         </div>
-      </div>
+      ) : state.error ? (
+        <div className="card max-w-xl p-6">
+          <Notice>{state.error}</Notice>
+          <button type="button" onClick={load} className="btn-secondary btn-sm mt-4"><RotateCw size={16} aria-hidden="true" /> {t.portalRetry}</button>
+        </div>
+      ) : (
+        <>
+          <dl className="grid gap-4 sm:grid-cols-2">
+            {rows.map((r) => (
+              <div key={r.label} className="card flex items-center gap-4 p-5">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-electric/10 text-electric">
+                  <r.icon size={20} aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <dt className="text-sm text-muted">{r.label}</dt>
+                  <dd className={`truncate text-lg font-semibold ${r.tone ?? 'text-fg'} ${r.mono ? 'font-mono' : ''}`} dir={r.mono ? 'ltr' : undefined}>{r.value}</dd>
+                </div>
+              </div>
+            ))}
+          </dl>
+          {!d?.isSubscribed && (
+            <Link to="/manageplaylist/activatedevices" className="btn-primary mt-6">{t.ActivateDevice}</Link>
+          )}
+        </>
+      )}
     </>
-  )
+  );
 }

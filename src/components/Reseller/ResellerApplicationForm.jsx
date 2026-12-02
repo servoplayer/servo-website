@@ -57,8 +57,8 @@ function validateAll(values) {
 
 // border-solid: index.css sets `input { border: none }` globally.
 const inputBase =
-  "block w-full rounded-lg border border-solid bg-[#0a0e1a] px-4 py-3 text-base 2xl:text-lg text-white placeholder-white/35 " +
-  "transition-colors focus:outline-none focus:ring-2 focus:ring-[#1CF1FF]/40 focus:border-[#1CF1FF] [color-scheme:dark]";
+  "block w-full rounded-lg border border-solid bg-canvas px-4 py-3 text-base 2xl:text-lg text-fg placeholder:text-subtle " +
+  "transition-colors focus:outline-none focus:ring-2 focus:ring-electric/40 focus:border-electric ";
 
 export default function ResellerApplicationForm() {
   const { langValue: t, selectedLanguage } = useLanguage();
@@ -177,24 +177,24 @@ export default function ResellerApplicationForm() {
   if (state === "success") {
     return (
       <div className="flex flex-col items-start py-6 sm:py-10" role="status">
-        <span className="mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-[#1CF1FF]/10 text-[#1CF1FF]">
+        <span className="mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-electric/10 text-electric">
           <i className="ri-check-line text-3xl" aria-hidden="true"></i>
         </span>
-        <h3 ref={successHeading} tabIndex={-1} className="text-2xl 2xl:text-3xl font-bold text-white focus:outline-none">
+        <h3 ref={successHeading} tabIndex={-1} className="text-2xl 2xl:text-3xl font-bold text-fg focus:outline-none">
           {t.resellerSuccessTitle}
         </h3>
-        <p className="mt-3 max-w-md text-white/75 leading-relaxed 2xl:text-lg">
+        <p className="mt-3 max-w-md text-muted leading-relaxed 2xl:text-lg">
           {(t.resellerSuccessText || "").replace("{name}", applicantName)}
         </p>
         {reference && (
-          <p className="mt-4 text-sm text-white/60">
-            {t.resellerSuccessReference}: <span className="font-semibold text-white" dir="ltr">{reference}</span>
+          <p className="mt-4 text-sm text-muted">
+            {t.resellerSuccessReference}: <span className="font-semibold text-fg" dir="ltr">{reference}</span>
           </p>
         )}
         <button
           type="button"
           onClick={startAnother}
-          className="mt-8 rounded-lg border border-white/20 px-5 py-3 font-semibold text-white transition-colors hover:border-[#1CF1FF] hover:text-[#1CF1FF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1CF1FF]"
+          className="mt-8 rounded-lg border border-line px-5 py-3 font-semibold text-fg transition-colors hover:border-electric hover:text-electric focus:outline-none focus-visible:ring-2 focus-visible:ring-electric"
         >
           {t.resellerSubmitAnother}
         </button>
@@ -209,12 +209,12 @@ export default function ResellerApplicationForm() {
     const describedBy = [hint ? `ra-${name}-hint` : null, error ? `ra-${name}-error` : null].filter(Boolean).join(" ");
     return (
       <div className={wide ? "sm:col-span-2" : ""}>
-        <label htmlFor={`ra-${name}`} className="mb-2 block text-sm 2xl:text-base font-semibold text-white">
+        <label htmlFor={`ra-${name}`} className="mb-2 block text-sm 2xl:text-base font-semibold text-fg">
           {label}
           {optional ? (
-            <span className="ms-1 font-normal text-white/50">({t.resellerOptional})</span>
+            <span className="ms-1 font-normal text-subtle">({t.resellerOptional})</span>
           ) : (
-            <span className="ms-0.5 text-[#1CF1FF]" aria-hidden="true">*</span>
+            <span className="ms-0.5 text-electric" aria-hidden="true">*</span>
           )}
         </label>
         {control({
@@ -230,7 +230,7 @@ export default function ResellerApplicationForm() {
           className: `${inputBase} ${error ? "border-red-400" : "border-white/15 hover:border-white/30"} disabled:opacity-60`,
         })}
         {hint && !error && (
-          <p id={`ra-${name}-hint`} className="mt-1.5 text-xs 2xl:text-sm text-white/50">
+          <p id={`ra-${name}-hint`} className="mt-1.5 text-xs 2xl:text-sm text-subtle">
             {hint}
           </p>
         )}
@@ -247,8 +247,8 @@ export default function ResellerApplicationForm() {
   return (
     <form onSubmit={onSubmit} noValidate aria-busy={submitting} className="relative">
       <div className="mb-6">
-        <h3 className="text-xl sm:text-2xl 2xl:text-3xl font-bold text-white">{t.resellerFormTitle}</h3>
-        <p className="mt-1 text-sm 2xl:text-base text-white/55">{t.resellerFormRequiredNote}</p>
+        <h3 className="text-xl sm:text-2xl 2xl:text-3xl font-bold text-fg">{t.resellerFormTitle}</h3>
+        <p className="mt-1 text-sm 2xl:text-base text-subtle">{t.resellerFormRequiredNote}</p>
       </div>
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -318,16 +318,16 @@ export default function ResellerApplicationForm() {
       )}
 
       <div className="mt-6 flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs 2xl:text-sm text-white/50 sm:max-w-xs">
+        <p className="text-xs 2xl:text-sm text-subtle sm:max-w-xs">
           {t.resellerPrivacyNote}{" "}
-          <RouterLink to="/privacyPolicy" className="underline underline-offset-2 hover:text-[#1CF1FF]">
+          <RouterLink to="/privacyPolicy" className="underline underline-offset-2 hover:text-electric">
             {t.privacyPolicy}
           </RouterLink>
         </p>
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex min-w-[13rem] items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#0066CC] to-[#1CF1FF] px-7 py-3.5 text-base 2xl:text-lg font-bold text-white transition-shadow hover:shadow-lg hover:shadow-[#1CF1FF]/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f1424] disabled:cursor-wait disabled:opacity-70"
+          className="inline-flex min-w-[13rem] items-center justify-center gap-2 rounded-lg bg-gradient-brand px-7 py-3.5 text-base 2xl:text-lg font-bold text-white transition-shadow hover:shadow-lg hover:shadow-electric/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f1424] disabled:cursor-wait disabled:opacity-70"
         >
           {submitting ? (
             <>

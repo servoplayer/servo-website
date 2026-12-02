@@ -15,33 +15,33 @@ export const Lang = {
     reseller: "Reseller",
     WishTvWebsite:
       "Our platform is the hub for entertainment solutions, boasting an extensive collection of streaming technologies and thoughtfully curated content.",
-    WishTvDevice: "Watch Nova TV with these compatible streaming devices",
+    WishTvDevice: "Watch SERVO Player with these compatible streaming devices",
     ActivateDeviceOne: "Activate Devices",
     SwitchMac: "Switch Mac",
     ParentPin: "Parent Pin",
     AccountDetails: "Account Details",
     Logout: "Logout",
     WishTvAboutOne:
-      "Nova TV is the most advanced and user-friendly TV media player.",
+      "SERVO Player is the most advanced and user-friendly TV media player.",
     WishTvAboutTwo:
-      "With Nova TV, you will enjoy your favorite media on your smart TV.",
+      "With SERVO Player, you will enjoy your favorite media on your smart TV.",
     MobileVersion: "Mobile version of",
     Available: "is available",
     wishtvAppAboutThree:
       "Available for Android on Play Store and iOS on App Store.",
     FAQsTitle: "Frequently Asked Questions",
-    answerOne: "Does Nova TV contain any channels? Where can I get a playlist?",
+    answerOne: "Does SERVO Player contain any channels? Where can I get a playlist?",
     questionOne:
-      "No, Nova TV application does not include any channels and no information will be provided about where you can get channels or channel packages. Also, application developers are not responsible for the content uploaded to Wish TV.",
-    answerTwo: "How can I become a certified Wish TV provider?",
+      "No, SERVO Player application does not include any channels and no information will be provided about where you can get channels or channel packages. Also, application developers are not responsible for the content uploaded to SERVO Player.",
+    answerTwo: "How can I become a certified SERVO Player provider?",
     questionTwo:
-      "You can apply on the Wish TV platform or contact the support team for more information on becoming a certified provider.",
-    answerThree: "How can I become a certified Wish TV provider?",
+      "You can apply on the SERVO Player platform or contact the support team for more information on becoming a certified provider.",
+    answerThree: "How can I become a certified SERVO Player provider?",
     questionThree:
       "If you experience a loading screen that never finishes, please restart the app or check your internet connection.",
-    answerFour: "How can I use Nova TV?",
+    answerFour: "How can I use SERVO Player?",
     questionFour:
-      "Nova TV is simple to use. Download the app, log in with your credentials, and start enjoying your favorite media.",
+      "SERVO Player is simple to use. Download the app, log in with your credentials, and start enjoying your favorite media.",
     answerFive: "Having trouble finding our app in stores?",
     questionFive:
       "If you're having trouble finding our app, please ensure you're searching in the correct store for your device's OS (Android or iOS).",
@@ -58,11 +58,11 @@ export const Lang = {
     SendMessageButton: "Send Message",
     About: "About",
     aboutDesc:
-      "Nova TV is an Player app that allows you to watch high-quality content on all devices, whether it's your TV, mobile, or Android box, regardless of your internet speed",
+      "SERVO Player is an Player app that allows you to watch high-quality content on all devices, whether it's your TV, mobile, or Android box, regardless of your internet speed",
     PoliciesConditions: "Policies & Conditions",
     TermsConditions: "Terms & Conditions",
     PrivacyPolicy: "Privacy Policy",
-    footer: "Copyright © 2025 Nova TV",
+    footer: "Copyright © 2025 SERVO Player",
     AddPlaylist: "Add Playlist",
     LoadingPlaylists: "Loading playlists...",
     Playlist: "Playlist",
@@ -72,7 +72,7 @@ export const Lang = {
     PaymentMethod: "Payment method",
     noteOne: "NOTE",
     noteDesc:
-      "Nova TV does not provide content and is purely a media player. To use Wish TV, you must upload your own playlist. If you don’t have a playlist, you cannot use the Wish Player. In this case, do not pay. Also, we do not allow activation for users who do not have a playlist.",
+      "SERVO Player does not provide content and is purely a media player. To use SERVO Player, you must upload your own playlist. If you don’t have a playlist, you cannot use the SERVO Player. In this case, do not pay. Also, we do not allow activation for users who do not have a playlist.",
     SwitchDevice: "Switch Device MAC",
     MaxLength: "Max length",
     newMacAddress: "New MAC Address",
@@ -126,9 +126,9 @@ export const Lang = {
     PasswordOne: "Password",
     EnterpasswordOne: "Enter password",
     wishtvAboutone:
-      "Nova TV is the most advanced and user-friendly TV media player.",
+      "SERVO Player is the most advanced and user-friendly TV media player.",
     wishtvAboutTwo:
-      "With Nova TV, you will enjoy your favorite media on your smart TV.",
+      "With SERVO Player, you will enjoy your favorite media on your smart TV.",
     // Footer translations
     footerDescription:
       "Next-generation streaming application redefining simplicity.",
@@ -398,7 +398,7 @@ export const Lang = {
     answerOne:
       "هل يحتوي تطبيقنا على أي قنوات؟ أين يمكنني الحصول على قائمة تشغيل؟",
     questionOne:
-      "لا، لا يتضمن تطبيقنا أي قنوات ولن يتم تقديم أي معلومات حول المكان الذي يمكنك الحصول فيه على القنوات أو باقات القنوات. كما أن مطوري التطبيق غير مسؤولين عن المحتوى الذي يتم تحميله على Wish TV.",
+      "لا، لا يتضمن تطبيقنا أي قنوات ولن يتم تقديم أي معلومات حول المكان الذي يمكنك الحصول فيه على القنوات أو باقات القنوات. كما أن مطوري التطبيق غير مسؤولين عن المحتوى الذي يتم تحميله على SERVO Player.",
     answerTwo: "كيف يمكنني أن أصبح مقدم خدمة ويش تى فى معتمدًا؟",
     questionTwo:
       "يمكنك التقديم على منصة ويش تى فى أو التواصل مع فريق الدعم للحصول على مزيد من المعلومات حول كيفية أن تصبح مقدم خدمة معتمدًا.",
@@ -424,11 +424,11 @@ export const Lang = {
     SendMessageButton: "ارسل رسالة",
     About: "من نحن",
     aboutDesc:
-      "Nova TV هو تطبيق مشغل يسمح لك بمشاهدة محتوى عالي الجودة على جميع الأجهزة، سواء كان جهاز التلفزيون أو الهاتف المحمول أو جهاز Android، بغض النظر عن سرعة الإنترنت لديك`",
+      "SERVO Player هو تطبيق مشغل يسمح لك بمشاهدة محتوى عالي الجودة على جميع الأجهزة، سواء كان جهاز التلفزيون أو الهاتف المحمول أو جهاز Android، بغض النظر عن سرعة الإنترنت لديك`",
     PoliciesConditions: "السياسات والشروط",
     TermsConditions: "الشروط والأحكام",
     PrivacyPolicy: "سياسة الخصوصية",
-    footer: "جميع الحقوق محفوظة © 2025 قناة نوفا تي في",
+    footer: "جميع الحقوق محفوظة © 2025 قناة SERVO Player",
     AddPlaylist: "إضافة قائمة التشغيل",
     LoadingPlaylists: "جاري تحميل قوائم التشغيل...",
     Playlist: "قائمة التشغيل",
@@ -729,34 +729,34 @@ export const Lang = {
     WishTvWebsite:
       "Nuestra plataforma es el centro de soluciones de entretenimiento, con una amplia colección de tecnologías de streaming y contenido cuidadosamente seleccionado.",
     WishTvDevice:
-      "Mira Nova TV con estos dispositivos de streaming compatibles",
+      "Mira SERVO Player con estos dispositivos de streaming compatibles",
     ActivateDeviceOne: "Activar dispositivos",
     SwitchMac: "Cambiar MAC",
     ParentPin: "PIN parental",
     AccountDetails: "Detalles de la cuenta",
     Logout: "Cerrar sesión",
     WishTvAboutOne:
-      "Nova TV es el reproductor de medios para TV más avanzado y fácil de usar.",
+      "SERVO Player es el reproductor de medios para TV más avanzado y fácil de usar.",
     WishTvAboutTwo:
-      "Con Nova TV, disfrutarás de tus medios favoritos en tu smart TV.",
+      "Con SERVO Player, disfrutarás de tus medios favoritos en tu smart TV.",
     MobileVersion: "Versión móvil de",
     Available: "está disponible",
     wishtvAppAboutThree:
       "Disponible para Android en Play Store y para iOS en App Store.",
     FAQsTitle: "Preguntas frecuentes",
     answerOne:
-      "¿Contiene Nova TV algún canal? ¿Dónde puedo obtener una lista de reproducción?",
+      "¿Contiene SERVO Player algún canal? ¿Dónde puedo obtener una lista de reproducción?",
     questionOne:
-      "No, la aplicación Nova TV no incluye ningún canal y no se proporcionará información sobre dónde puedes obtener canales o paquetes de canales. Además, los desarrolladores de la aplicación no son responsables del contenido subido a Wish TV.",
-    answerTwo: "¿Cómo puedo convertirme en proveedor certificado de Wish TV?",
+      "No, la aplicación SERVO Player no incluye ningún canal y no se proporcionará información sobre dónde puedes obtener canales o paquetes de canales. Además, los desarrolladores de la aplicación no son responsables del contenido subido a SERVO Player.",
+    answerTwo: "¿Cómo puedo convertirme en proveedor certificado de SERVO Player?",
     questionTwo:
-      "Puedes solicitarlo en la plataforma Wish TV o contactar al equipo de soporte para más información sobre cómo convertirte en proveedor certificado.",
-    answerThree: "¿Cómo puedo convertirme en proveedor certificado de Wish TV?",
+      "Puedes solicitarlo en la plataforma SERVO Player o contactar al equipo de soporte para más información sobre cómo convertirte en proveedor certificado.",
+    answerThree: "¿Cómo puedo convertirme en proveedor certificado de SERVO Player?",
     questionThree:
       "Si experimentas una pantalla de carga que nunca termina, por favor reinicia la app o comprueba tu conexión a internet.",
-    answerFour: "¿Cómo puedo usar Nova TV?",
+    answerFour: "¿Cómo puedo usar SERVO Player?",
     questionFour:
-      "Nova TV es simple de usar. Descarga la app, inicia sesión con tus credenciales y comienza a disfrutar de tus medios favoritos.",
+      "SERVO Player es simple de usar. Descarga la app, inicia sesión con tus credenciales y comienza a disfrutar de tus medios favoritos.",
     answerFive: "¿Tienes problemas para encontrar nuestra app en las tiendas?",
     questionFive:
       "Si tienes problemas para encontrar nuestra app, asegúrate de que estás buscando en la tienda correcta para el sistema operativo de tu dispositivo (Android o iOS).",
@@ -773,11 +773,11 @@ export const Lang = {
     SendMessageButton: "Enviar mensaje",
     About: "Acerca de",
     aboutDesc:
-      "Nova TV es una aplicación reproductor que te permite ver contenido de alta calidad en todos los dispositivos, ya sea tu TV, móvil o caja Android, independientemente de la velocidad de internet que tengas.",
+      "SERVO Player es una aplicación reproductor que te permite ver contenido de alta calidad en todos los dispositivos, ya sea tu TV, móvil o caja Android, independientemente de la velocidad de internet que tengas.",
     PoliciesConditions: "Políticas y condiciones",
     TermsConditions: "Términos y condiciones",
     PrivacyPolicy: "Política de privacidad",
-    footer: "Copyright © 2025 Nova TV",
+    footer: "Copyright © 2025 SERVO Player",
     AddPlaylist: "Añadir lista de reproducción",
     LoadingPlaylists: "Cargando listas de reproducción…",
     Playlist: "Lista de reproducción",
@@ -787,7 +787,7 @@ export const Lang = {
     PaymentMethod: "Método de pago",
     noteOne: "NOTA",
     noteDesc:
-      "Nova TV no proporciona contenido y es únicamente un reproductor de medios. Para usar Wish TV debes subir tu propia lista de reproducción. Si no tienes lista de reproducción, no puedes usar el reproductor Wish. En ese caso, no pagues. Tampoco permitimos activaciones para usuarios que no tengan lista de reproducción.",
+      "SERVO Player no proporciona contenido y es únicamente un reproductor de medios. Para usar SERVO Player debes subir tu propia lista de reproducción. Si no tienes lista de reproducción, no puedes usar SERVO Player. En ese caso, no pagues. Tampoco permitimos activaciones para usuarios que no tengan lista de reproducción.",
     SwitchDevice: "Cambiar dispositivo MAC",
     MaxLength: "Longitud máxima",
     newMacAddress: "Nueva dirección MAC",
@@ -842,9 +842,9 @@ export const Lang = {
     PasswordOne: "Contraseña",
     EnterpasswordOne: "Introduce la contraseña",
     wishtvAboutone:
-      "Nova TV es el reproductor de medios para TV más avanzado y fácil de usar.",
+      "SERVO Player es el reproductor de medios para TV más avanzado y fácil de usar.",
     wishtvAboutTwo:
-      "Con Nova TV, disfrutarás de tus medios favoritos en tu smart TV.",
+      "Con SERVO Player, disfrutarás de tus medios favoritos en tu smart TV.",
     footerDescription:
       "Aplicación de streaming de nueva generación que redefine la simplicidad.",
     quickLinks: "Enlaces rápidos",
@@ -1090,34 +1090,34 @@ export const Lang = {
     WishTvWebsite:
       "Nossa plataforma é o hub de soluções de entretenimento, com uma extensa coleção de tecnologias de streaming e conteúdo cuidadosamente selecionado.",
     WishTvDevice:
-      "Assista à Nova TV com estes dispositivos de streaming compatíveis",
+      "Assista à SERVO Player com estes dispositivos de streaming compatíveis",
     ActivateDeviceOne: "Ativar dispositivos",
     SwitchMac: "Trocar MAC",
     ParentPin: "PIN dos pais",
     AccountDetails: "Detalhes da conta",
     Logout: "Sair",
     WishTvAboutOne:
-      "Nova TV é o media-player para TV mais avançado e fácil de usar.",
+      "SERVO Player é o media-player para TV mais avançado e fácil de usar.",
     WishTvAboutTwo:
-      "Com Nova TV, você aproveita seus meios favoritos na sua smart TV.",
+      "Com SERVO Player, você aproveita seus meios favoritos na sua smart TV.",
     MobileVersion: "Versão móvel de",
     Available: "está disponível",
     wishtvAppAboutThree:
       "Disponível para Android na Play Store e para iOS na App Store.",
     FAQsTitle: "Perguntas frequentes",
     answerOne:
-      "A Nova TV contém canais? Onde posso obter uma lista de reprodução?",
+      "A SERVO Player contém canais? Onde posso obter uma lista de reprodução?",
     questionOne:
-      "Não, o aplicativo Nova TV não inclui canais e nenhuma informação será fornecida sobre onde você pode obter canais ou pacotes de canais. Além disso, os desenvolvedores do aplicativo não são responsáveis pelo conteúdo carregado no Wish TV.",
-    answerTwo: "Como posso me tornar um provedor certificado do Wish TV?",
+      "Não, o aplicativo SERVO Player não inclui canais e nenhuma informação será fornecida sobre onde você pode obter canais ou pacotes de canais. Além disso, os desenvolvedores do aplicativo não são responsáveis pelo conteúdo carregado no SERVO Player.",
+    answerTwo: "Como posso me tornar um provedor certificado do SERVO Player?",
     questionTwo:
-      "Você pode se candidatar na plataforma Wish TV ou entrar em contato com a equipe de suporte para mais informações sobre como se tornar um provedor certificado.",
-    answerThree: "Como posso me tornar um provedor certificado do Wish TV?",
+      "Você pode se candidatar na plataforma SERVO Player ou entrar em contato com a equipe de suporte para mais informações sobre como se tornar um provedor certificado.",
+    answerThree: "Como posso me tornar um provedor certificado do SERVO Player?",
     questionThree:
       "Se você experimentar uma tela de carregamento que nunca termina, por favor reinicie o app ou verifique sua conexão com a internet.",
-    answerFour: "Como posso usar a Nova TV?",
+    answerFour: "Como posso usar a SERVO Player?",
     questionFour:
-      "Nova TV é simples de usar. Baixe o app, entre com suas credenciais e comece a aproveitar seus meios favoritos.",
+      "SERVO Player é simples de usar. Baixe o app, entre com suas credenciais e comece a aproveitar seus meios favoritos.",
     answerFive: "Tendo dificuldade para encontrar nosso app nas lojas?",
     questionFive:
       "Se você tiver dificuldade em encontrar nosso app, por favor certifique-se de que está procurando na loja correta para o sistema operacional do seu dispositivo (Android ou iOS).",
@@ -1133,11 +1133,11 @@ export const Lang = {
     SendMessageButton: "Enviar mensagem",
     About: "Sobre",
     aboutDesc:
-      "Nova TV é um aplicativo player que permite assistir conteúdo de alta qualidade em todos os dispositivos, seja sua TV, celular ou caixa Android, independentemente da velocidade da internet que você tiver.",
+      "SERVO Player é um aplicativo player que permite assistir conteúdo de alta qualidade em todos os dispositivos, seja sua TV, celular ou caixa Android, independentemente da velocidade da internet que você tiver.",
     PoliciesConditions: "Políticas e Condições",
     TermsConditions: "Termos e Condições",
     PrivacyPolicy: "Política de Privacidade",
-    footer: "Copyright © 2025 Nova TV",
+    footer: "Copyright © 2025 SERVO Player",
     AddPlaylist: "Adicionar lista de reprodução",
     LoadingPlaylists: "Carregando listas de reprodução…",
     Playlist: "Lista de reprodução",
@@ -1147,7 +1147,7 @@ export const Lang = {
     PaymentMethod: "Método de pagamento",
     noteOne: "NOTA",
     noteDesc:
-      "Nova TV não fornece conteúdo e é puramente um media-player. Para usar Wish TV você precisa enviar sua própria lista de reprodução. Se você não tiver uma lista de reprodução, não poderá usar o Player Wish. Nesse caso, não pague. Também não permitimos ativação para usuários que não têm lista de reprodução.",
+      "SERVO Player não fornece conteúdo e é puramente um media-player. Para usar SERVO Player você precisa enviar sua própria lista de reprodução. Se você não tiver uma lista de reprodução, não poderá usar o SERVO Player. Nesse caso, não pague. Também não permitimos ativação para usuários que não têm lista de reprodução.",
     SwitchDevice: "Trocar MAC do dispositivo",
     MaxLength: "Tamanho máximo",
     newMacAddress: "Novo endereço MAC",
@@ -1201,9 +1201,9 @@ export const Lang = {
     PasswordOne: "Senha",
     EnterpasswordOne: "Digite a senha",
     wishtvAboutone:
-      "Nova TV é o media-player para TV mais avançado e fácil de usar.",
+      "SERVO Player é o media-player para TV mais avançado e fácil de usar.",
     wishtvAboutTwo:
-      "Com Nova TV, você aproveitará seus meios favoritos na sua smart TV.",
+      "Com SERVO Player, você aproveitará seus meios favoritos na sua smart TV.",
     footerDescription:
       "Aplicativo de streaming de nova geração que redefine a simplicidade.",
     quickLinks: "Links rápidos",

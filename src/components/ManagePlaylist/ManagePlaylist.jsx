@@ -1,341 +1,228 @@
-import React, { useEffect, useState } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
-import { Dialog } from "@headlessui/react";
-import { useLanguage } from "../../contexts/LanguageContext";
-import classes from "./ManagePlaylist.module.css";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import { ListVideo, Lock, Pencil, Plus, RotateCw, Search, ShieldCheck, Trash2 } from "lucide-react";
+import { useLanguage } from "../../contexts/LanguageContext";
+import { portalApi } from "../../lib/portalApi";
+import { Dialog, FormField, Notice, PortalHeader } from "../site/ui";
 
+/**
+ * The device's playlists. Playlists delivered by an activation code
+ * (`managed`) come without a URL from the API and can only be activated here;
+ * the reseller manages them.
+ */
 function ManagePlaylist() {
   const navigate = useNavigate();
+  const { langValue: t } = useLanguage();
   const [playlists, setPlaylists] = useState([]);
-  const [filteredPlaylists, setFilteredPlaylists] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
-  const [selectedPlaylist, setSelectedPlaylist] = useState(null);
+  const [error, setError] = useState("");
+  const [query, setQuery] = useState("");
+  const [busyId, setBusyId] = useState(null);
+  const [deleting, setDeleting] = useState(null);
+  const [unlocking, setUnlocking] = useState(null);
   const [password, setPassword] = useState("");
   const [passwordError, setPasswordError] = useState("");
-  const [macAddress, setMacAddress] = useState("");
-  const [isChecked, setIsChecked] = useState(true);
-  const [isDisabled, setIsDisabled] = useState(false);
-  const { langValue } = useLanguage();
+  const [checking, setChecking] = useState(false);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    const res = await portalApi.playlists();
+    setLoading(false);
+    if (res.ok) setPlaylists(res.data?.allPlaylists ?? []);
+    else setError(res.message || t.portalLoadError);
+  }, [t.portalLoadError]);
 
   useEffect(() => {
-    const fetchPlaylists = async () => {
-      try {
-        const response = await fetch(
-          "https://servo-back.onrender.com/playList/get",
-          {
-            method: "GET",
-            headers: {
-              "Content-Type": "application/json",
-              authorization: `servoM0${localStorage.getItem("authToken")}`,
-            },
-          }
-        );
+    load();
+  }, [load]);
 
-        if (response.ok) {
-          const data = await response.json();
-          console.log(data);
+  const shown = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return playlists;
+    return playlists.filter((p) => p.name?.toLowerCase().includes(q) || (!p.managed && !p.isProtected && p.url?.toLowerCase().includes(q)));
+  }, [playlists, query]);
 
-          setPlaylists(data.allPlaylists);
-          setFilteredPlaylists(data.allPlaylists);
-        } else {
-          setError("Failed to load playlists");
-        }
-      } catch (err) {
-        console.error("Error fetching playlists:", err);
-        setError("Failed to load playlists");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchPlaylists();
-
-    // Get MAC address from localStorage
-    const storedMacAddress = localStorage.getItem("macAddress");
-    if (storedMacAddress) {
-      setMacAddress(storedMacAddress);
-    }
-  }, []);
-
-  const activePlayeList = async (playListID) => {
-    setIsDisabled(true);
-    try {
-      const response = await fetch(
-        `https://servo-back.onrender.com/playList/active/${playListID}`,
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-          },
-        }
-      );
-
-      if (response.ok) {
-        const data = await response.json();
-        let playlistArray = data.allPlaylists;
-        playlistArray.reverse();
-        setPlaylists(playlistArray);
-        setFilteredPlaylists(playlistArray);
-      } else {
-        setError("Failed to active playlists");
-      }
-    } catch (err) {
-      console.error("Error fetching playlists:", err);
-      setError("Failed to active playlists");
-    } finally {
-      setLoading(false);
-      setIsDisabled(false);
-    }
+  const activate = async (p) => {
+    setBusyId(p._id);
+    const res = await portalApi.activate(p._id);
+    setBusyId(null);
+    if (!res.ok) return toast.error(res.message || t.portalActionError);
+    // The API returns the device's list oldest first; show newest first like GET /playList/get.
+    if (Array.isArray(res.data?.allPlaylists)) setPlaylists([...res.data.allPlaylists].reverse());
+    else load();
   };
 
-  const handleSearch = (e) => {
-    const query = e.target.value.toLowerCase();
-    setSearchQuery(query);
-    const filtered = playlists.filter(
-      (playlist) =>
-        playlist.name.toLowerCase().includes(query) ||
-        (playlist.url && playlist.url.toLowerCase().includes(query))
-    );
-    setFilteredPlaylists(filtered);
+  const remove = async () => {
+    setBusyId(deleting._id);
+    const res = await portalApi.remove(deleting._id);
+    setBusyId(null);
+    if (!res.ok) return toast.error(res.message || t.portalActionError);
+    setPlaylists((list) => list.filter((p) => p._id !== deleting._id));
+    setDeleting(null);
   };
 
-  const handleDelete = async (playlistId) => {
-    try {
-      const response = await fetch(
-        `https://servo-back.onrender.com/playList/delete/${playlistId}`,
-        {
-          method: "DELETE",
-          headers: {
-            "Content-Type": "application/json",
-            authorization: `servoM0${localStorage.getItem("authToken")}`,
-          },
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error("Failed to delete playlist");
-      }
-
-      setPlaylists(playlists.filter((playlist) => playlist._id !== playlistId));
-      setFilteredPlaylists(
-        filteredPlaylists.filter((playlist) => playlist._id !== playlistId)
-      );
-    } catch (err) {
-      setError("Failed to delete playlist");
-    }
-  };
-
-  const handleEdit = (playlist) => {
-    if (playlist.isProtected) {
-      setSelectedPlaylist(playlist);
-      setIsPasswordModalOpen(true);
+  const edit = (p) => {
+    if (p.isProtected) {
+      setUnlocking(p);
+      setPassword("");
+      setPasswordError("");
     } else {
-      navigate(`editplaylist/${playlist._id}`, { state: { playlist } });
+      navigate(`editplaylist/${p._id}`, { state: { playlist: p } });
     }
   };
 
-  const handlePasswordSubmit = async () => {
-    setPasswordError("");
-    try {
-      const response = await fetch(
-        `https://servo-back.onrender.com/playList/checkPassword/${selectedPlaylist._id}`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            authorization: `servoM0${localStorage.getItem("authToken")}`,
-          },
-          body: JSON.stringify({ password }),
-        }
-      );
-
-      const data = await response.json();
-
-      if (response.ok) {
-        setIsPasswordModalOpen(false);
-        toast.success(data.message, {
-          theme: "dark",
-        });
-        navigate(`editplaylist/${selectedPlaylist._id}`, {
-          state: {
-            playlist: selectedPlaylist,
-            password,
-          },
-        });
-      } else {
-        switch (response.status) {
-          case 404:
-            setPasswordError("Playlist not found");
-            break;
-          case 400:
-            setPasswordError(data.message || "Invalid request");
-            break;
-          case 500:
-            setPasswordError("Server error occurred");
-            break;
-          default:
-            setPasswordError("An error occurred. Please try again.");
-        }
-      }
-    } catch (err) {
-      console.error("Error checking password:", err);
-      toast.error("An error occurred. Please try again.", {
-        theme: "dark",
-      });
-      setPasswordError("An error occurred. Please try again.");
-    }
+  const unlock = async (e) => {
+    e?.preventDefault();
+    if (!password) return setPasswordError(t.EnterPassword || t.Password);
+    setChecking(true);
+    const res = await portalApi.checkPassword(unlocking._id, password);
+    setChecking(false);
+    if (!res.ok) return setPasswordError(res.message || t.portalActionError);
+    const playlist = unlocking;
+    setUnlocking(null);
+    navigate(`editplaylist/${playlist._id}`, { state: { playlist, password } });
   };
-  function checkBoxChecked(e, playListID) {
-    if (!e.target.checked) {
-      return;
-    }
-    activePlayeList(playListID);
-  }
+
   return (
-    <div className="max-w-4xl mx-auto p-4">
-      <div className="space-y-6">
-        <div className="flex flex-col sm:flex-row gap-4 pt-3">
-          <div className="relative flex-grow">
-            <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
-              <svg
-                className="w-4 h-4 text-[#AEB3BD]"
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 20 20"
-              >
-                <path
-                  stroke="currentColor"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z"
-                />
-              </svg>
-            </div>
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={handleSearch}
-              className="w-full border-none bg-[#F5F5F5] rounded-lg pl-10 pr-4 py-2.5 text-gray-900 placeholder-[#AEB3BD] outline-none"
-              placeholder="Search"
-            />
-          </div>
-          <div className="flex flex-col sm:flex-row gap-4">
-            <button className="flex-shrink-0 text-black bg-white border border-transparent border-b-black font-medium rounded-lg text-sm py-2.5 w-full sm:w-[180px] sm:bg-black sm:text-white text-center">
-              {macAddress || "No MAC Address"}
-            </button>
-            <NavLink
-              to="addplaylist"
-              className="flex-shrink-0 w-full sm:w-auto"
-            >
-              <button className="w-full text-white bg-[#11afed] text-[#fff] font-medium rounded-lg text-sm px-5 py-2.5">
-                {langValue["AddPlaylist"]}
-              </button>
-            </NavLink>
-          </div>
+    <>
+      <PortalHeader
+        title={t.ManagePlaylistTitle}
+        actions={
+          <Link to="addplaylist" className="btn-primary btn-sm">
+            <Plus size={17} aria-hidden="true" /> {t.AddPlaylist}
+          </Link>
+        }
+      />
+
+      <div className="card overflow-hidden">
+        <div className="border-b border-line p-4">
+          <label className="relative block">
+            <span className="sr-only">{t.portalSearch}</span>
+            <Search size={17} className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-subtle" aria-hidden="true" />
+            <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.portalSearch} className="input ps-10" />
+          </label>
         </div>
 
         {loading ? (
-          <p>{langValue["LoadingPlaylists"]}</p>
+          <ul className="divide-y divide-line" aria-busy="true">
+            {[0, 1, 2].map((i) => (
+              <li key={i} className="flex items-center gap-4 p-4">
+                <span className="h-10 w-10 animate-pulse rounded-xl bg-surface-2" />
+                <span className="h-4 w-40 animate-pulse rounded bg-surface-2" />
+              </li>
+            ))}
+          </ul>
         ) : error ? (
-          <p className="text-red-500">{error}</p>
+          <div className="p-6">
+            <Notice>{error}</Notice>
+            <button type="button" onClick={load} className="btn-secondary btn-sm mt-4">
+              <RotateCw size={16} aria-hidden="true" /> {t.portalRetry}
+            </button>
+          </div>
+        ) : shown.length === 0 ? (
+          <div className="flex flex-col items-center px-6 py-14 text-center">
+            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-electric/10 text-electric">
+              <ListVideo size={26} aria-hidden="true" />
+            </span>
+            <p className="mt-4 font-semibold text-fg">{t.portalEmpty}</p>
+            {!query && <p className="mt-1 max-w-sm text-sm text-muted">{t.portalEmptyText}</p>}
+            {!query && (
+              <Link to="addplaylist" className="btn-primary btn-sm mt-5">
+                <Plus size={17} aria-hidden="true" /> {t.AddPlaylist}
+              </Link>
+            )}
+          </div>
         ) : (
-          <div className="bg-white rounded-lg overflow-hidden overflow-x-auto">
-            <div
-              className={`${classes.table_header} grid grid-cols-12 bg-[#F9FAFB] border-b py-4 px-6`}
-            >
-              <div className="col-span-3 text-[#4B4C4C] font-medium">
-                {langValue["Playlist"]}
-              </div>
-              <div className="col-span-7 text-[#4B4C4C] font-medium mx-6">
-                URL
-              </div>
-              <div className="col-span-2 text-[#4B4C4C] font-medium text-right">
-                {langValue["Actions"]}
-              </div>
-            </div>
-
-            <div className="divide-y">
-              {filteredPlaylists.map((playlist) => (
-                <div
-                  key={playlist._id}
-                  className={`grid grid-cols-12 py-4 px-6 items-center hover:bg-gray-50`}
-                >
-                  <div className="col-span-3 text-black">{playlist.name}</div>
-                  <div className="col-span-7 text-[#696CD6] truncate mx-6">
-                    {playlist.isProtected ? "Protected" : playlist.url}
-                  </div>
-                  <div className="col-span-2 gap-3 flex md:justify-end md:gap-5 justify-between">
-                    <span
-                      className="icon-[ri--edit-2-fill] text-[#7680DE] text-lg cursor-pointer flex-shrink-0"
-                      onClick={() => handleEdit(playlist)}
-                    ></span>
-                    <span
-                      className="icon-[ic--baseline-delete] text-[#D40F0F] text-lg cursor-pointer flex-shrink-0"
-                      onClick={() => handleDelete(playlist._id)}
-                    ></span>
-                    <label class="inline-flex items-center mb-5 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        value=""
-                        className="sr-only peer"
-                        onChange={(e) => checkBoxChecked(e, playlist._id)}
-                        checked={playlist.isActive}
-                        disabled={isDisabled}
-                      />
-                      <div class="relative w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-green-400 dark:peer-checked:bg-red-400"></div>
-                    </label>
+          <ul className="divide-y divide-line">
+            {shown.map((p) => (
+              <li key={p._id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
+                <div className="flex min-w-0 flex-1 items-center gap-3">
+                  <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${p.isActive ? "bg-gradient-brand text-white" : "bg-surface-2 text-muted"}`}>
+                    {p.managed ? <ShieldCheck size={18} aria-hidden="true" /> : <ListVideo size={18} aria-hidden="true" />}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="flex flex-wrap items-center gap-2 font-semibold text-fg">
+                      <span className="truncate">{p.name}</span>
+                      {p.isActive && <span className="chip border-success/30 bg-success/10 text-success">{t.portalActive}</span>}
+                    </p>
+                    <p className="truncate text-sm text-muted" dir={p.managed || p.isProtected ? undefined : "ltr"} title={p.managed ? t.portalManagedHint : undefined}>
+                      {p.managed ? t.portalManaged : p.isProtected ? (
+                        <span className="inline-flex items-center gap-1"><Lock size={13} aria-hidden="true" /> {t.portalProtected}</span>
+                      ) : p.url}
+                    </p>
                   </div>
                 </div>
-              ))}
-            </div>
-          </div>
+                <div className="flex items-center gap-1 sm:shrink-0">
+                  <label className="me-2 inline-flex cursor-pointer items-center gap-2 text-sm text-muted">
+                    <input
+                      type="checkbox"
+                      className="peer sr-only"
+                      checked={Boolean(p.isActive)}
+                      disabled={busyId === p._id || p.isActive}
+                      onChange={() => activate(p)}
+                      aria-label={`${t.portalSetActive}: ${p.name}`}
+                    />
+                    <span className="relative h-6 w-11 rounded-full bg-line-strong transition-colors after:absolute after:start-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-transform peer-checked:bg-gradient-brand peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-electric rtl:peer-checked:after:-translate-x-5" />
+                  </label>
+                  {!p.managed && (
+                    <>
+                      <button type="button" onClick={() => edit(p)} className="btn-ghost btn-sm" aria-label={`${t.portalEdit}: ${p.name}`}>
+                        <Pencil size={16} aria-hidden="true" />
+                        <span className="sm:sr-only">{t.portalEdit}</span>
+                      </button>
+                      <button type="button" onClick={() => setDeleting(p)} className="btn-ghost btn-sm text-danger hover:text-danger" aria-label={`${t.portalDelete}: ${p.name}`}>
+                        <Trash2 size={16} aria-hidden="true" />
+                        <span className="sm:sr-only">{t.portalDelete}</span>
+                      </button>
+                    </>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
         )}
       </div>
 
       <Dialog
-        open={isPasswordModalOpen}
-        onClose={() => setIsPasswordModalOpen(false)}
-        className="relative z-50"
+        open={Boolean(deleting)}
+        onClose={() => setDeleting(null)}
+        busy={busyId === deleting?._id}
+        title={t.portalDeleteTitle}
+        footer={
+          <>
+            <button type="button" className="btn-secondary" onClick={() => setDeleting(null)} data-autofocus>{t.Cancel}</button>
+            <button type="button" className="btn bg-danger text-white hover:brightness-110" onClick={remove} disabled={busyId === deleting?._id}>
+              <Trash2 size={16} aria-hidden="true" /> {t.portalDelete}
+            </button>
+          </>
+        }
       >
-        <div className="fixed inset-0 bg-black/30" aria-hidden="true" />
-        <div className="fixed inset-0 flex items-center justify-center p-4">
-          <Dialog.Panel className="mx-auto max-w-sm rounded bg-white p-6">
-            <Dialog.Title className="text-lg font-medium mb-4">
-              Enter Password
-            </Dialog.Title>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full border border-gray-300 rounded-md px-3 py-2 mb-4"
-              placeholder="Enter password"
-            />
-            {passwordError && (
-              <p className="text-red-500 text-sm mb-4">{passwordError}</p>
-            )}
-            <div className="flex justify-end gap-4">
-              <button
-                onClick={() => setIsPasswordModalOpen(false)}
-                className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handlePasswordSubmit}
-                className="px-4 py-2 text-sm font-medium text-white bg-[#C067C8] rounded-md hover:bg-[#C067C8]/90"
-              >
-                Submit
-              </button>
-            </div>
-          </Dialog.Panel>
-        </div>
+        <p className="text-[15px] text-muted">
+          <strong className="text-fg">{deleting?.name}</strong> — {t.portalDeleteText}
+        </p>
       </Dialog>
-    </div>
+
+      <Dialog
+        open={Boolean(unlocking)}
+        onClose={() => setUnlocking(null)}
+        busy={checking}
+        title={t.portalPasswordTitle}
+        footer={
+          <>
+            <button type="button" className="btn-secondary" onClick={() => setUnlocking(null)}>{t.Cancel}</button>
+            <button type="button" className="btn-primary" onClick={unlock} disabled={checking}>{t.portalContinue}</button>
+          </>
+        }
+      >
+        <form onSubmit={unlock}>
+          <FormField label={t.Password} error={passwordError}>
+            {(f) => <input {...f} type="password" className="input" value={password} onChange={(e) => { setPassword(e.target.value); setPasswordError(""); }} autoComplete="off" />}
+          </FormField>
+        </form>
+      </Dialog>
+    </>
   );
 }
 
