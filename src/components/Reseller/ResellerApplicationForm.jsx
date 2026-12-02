@@ -261,7 +261,7 @@ export default function ResellerApplicationForm() {
         {field(
           "phone",
           t.resellerPhone,
-          (p) => <input {...p} type="tel" dir="ltr" autoComplete="tel" inputMode="tel" maxLength={24} placeholder="+971 50 123 4567" />,
+          (p) => <input {...p} type="tel" dir="ltr" autoComplete="tel" inputMode="tel" maxLength={24} placeholder="+20 1XX XXX XXXX" />,
           { hint: t.resellerPhoneHint }
         )}
         {field("country", t.resellerCountry, (p) => (

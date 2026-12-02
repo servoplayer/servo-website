@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Clock3, Headphones, Mail, MessageCircle, Phone, Send } from "lucide-react";
+import { Clock3, Headphones, Mail, MessageCircle, Send } from "lucide-react";
 import { useLanguage } from "../../contexts/LanguageContext";
 import Reveal, { SectionHeader } from "../site/Reveal";
 import { CONTACT, whatsappLink } from "../../lib/site";
+import { TelegramIcon } from "../site/icons";
 
 const EMPTY = { name: "", email: "", inquiry: "", message: "" };
 const INQUIRIES = ["formInquiryGeneral", "formInquirySupport", "formInquiryReseller", "formInquiryPartner", "formInquiryOther"];
@@ -53,9 +54,9 @@ export default function Contact() {
   };
 
   const details = [
-    { icon: MessageCircle, label: t.contactWhatsapp, value: CONTACT.phones[1].display, href: whatsappLink(t.waGreeting), external: true, tone: "text-whatsapp bg-whatsapp/15" },
+    { icon: MessageCircle, label: t.contactWhatsapp, value: `${CONTACT.whatsappHandle} · ${CONTACT.whatsappDisplay}`, href: whatsappLink(t.waGreeting), external: true, tone: "text-whatsapp bg-whatsapp/15" },
     { icon: Mail, label: t.contactEmailLabel, value: CONTACT.email, href: `mailto:${CONTACT.email}` },
-    { icon: Phone, label: t.contactPhoneLabel, value: CONTACT.phones[0].display, href: `tel:${CONTACT.phones[0].tel}` },
+    { icon: TelegramIcon, label: t.contactTelegram, value: CONTACT.telegramLabel, href: CONTACT.telegramUrl, external: true, tone: "text-electric bg-electric/10" },
     { icon: Headphones, label: t.contactSupportLabel, value: t.contactSupportValue },
     { icon: Clock3, label: t.contactResponseLabel, value: t.contactResponseValue },
   ];

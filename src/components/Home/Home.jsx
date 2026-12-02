@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Hero from "../site/Hero";
-import { AiSection, FeaturesSection, HowSection, PlatformsSection, WhySection } from "../site/ProductSections";
+import { AiSection, FeaturesSection, HowSection, PlatformsSection, ShowcaseSection, WhySection } from "../site/ProductSections";
 import { DashboardShowcase, FaqSection, PricingSection, VisionSection } from "../site/BusinessSections";
 import Reseller from "../Reseller/Reseller.jsx";
 import Contact from "../Contact/Contact";
@@ -44,6 +44,7 @@ export default function Home() {
       <Hero />
       <WhySection />
       <AiSection />
+      <ShowcaseSection />
       <FeaturesSection />
       <HowSection />
       <PlatformsSection />

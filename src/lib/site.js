@@ -2,13 +2,15 @@
 // Production API by default; VITE_API_URL overrides it for local or staging builds.
 export const API_BASE = import.meta.env?.VITE_API_URL || 'https://servo-back.onrender.com'
 
+// Public contact channels (same as the SERVO Player reference site): WhatsApp,
+// email and Telegram. There is no separate call line.
 export const CONTACT = {
-  email: 'servoplayer4@gmail.com',
+  email: 'contact@servoplayer-partners.com',
   whatsappNumber: '201224906650',
-  phones: [
-    { display: '+971 547 174 492', tel: '+971547174492' },
-    { display: '+20 122 490 6650', tel: '+201224906650' },
-  ],
+  whatsappDisplay: '+20 122 490 6650',
+  whatsappHandle: '@SERVO_Player',
+  telegramUrl: 'https://t.me/ServoPlayer',
+  telegramLabel: 't.me/ServoPlayer',
 }
 
 /** wa.me link with a prefilled message. */

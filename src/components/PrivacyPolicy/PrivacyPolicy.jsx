@@ -1,6 +1,6 @@
 import { useLanguage } from '../../contexts/LanguageContext';
 import LegalPage from '../site/LegalPage';
-import { CONTACT } from '../../lib/site';
+import { CONTACT, whatsappLink } from '../../lib/site';
 
 /** The privacy text the site has always shown; used until a policy is published in the admin dashboard. */
 function DefaultPrivacy() {
@@ -12,10 +12,8 @@ function DefaultPrivacy() {
       <ul>
         <li><strong>{t.companyNameLabel}:</strong> SERVO Player</li>
         <li>
-          <strong>{t.phoneLabel}:</strong>{' '}
-          {CONTACT.phones.map((p, i) => (
-            <span key={p.tel} dir="ltr">{i > 0 && ' · '}<a href={`tel:${p.tel}`}>{p.display}</a></span>
-          ))}
+          <strong>WhatsApp:</strong>{' '}
+          <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" dir="ltr">{CONTACT.whatsappDisplay}</a>
         </li>
         <li><strong>{t.emailLabel}:</strong> <a href={`mailto:${CONTACT.email}`} dir="ltr">{CONTACT.email}</a></li>
       </ul>

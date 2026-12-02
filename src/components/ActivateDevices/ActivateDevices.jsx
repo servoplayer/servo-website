@@ -34,6 +34,7 @@ export function StripeGate({ children }) {
 const StripeStatus = createContext({ ready: false, stripe: null });
 import { portalRequest } from '../../lib/portalApi';
 import { FormField, Notice, PortalHeader } from '../site/ui';
+import EasyKashPanel from './EasyKashPanel';
 
 const formatMac = (value) =>
   (value.replace(/[^a-zA-Z0-9]/g, '').slice(0, 12).match(/.{1,2}/g)?.join(':') || '');
@@ -61,6 +62,17 @@ export default function ActivateDevices() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState('');
+  const [method, setMethod] = useState('card');
+  const [cash, setCash] = useState({ available: false, priceEgp: null });
+
+  // Cash (EasyKash) is offered only when the server has it set up and an EGP price exists.
+  useEffect(() => {
+    Promise.all([getJson('/payments/easykash/config'), getJson('/price/get')]).then(([cfg, pr]) => {
+      const priceEgp = Number(pr.data?.subscriptionPrice?.priceEgp);
+      const available = Boolean(cfg.ok && cfg.data?.available && priceEgp > 0);
+      setCash({ available, priceEgp: available ? priceEgp : null });
+    });
+  }, []);
 
   useEffect(() => {
     getJson('/price/get').then((res) => {
@@ -114,6 +126,25 @@ export default function ActivateDevices() {
   return (
     <>
       <PortalHeader title={t.ActivateDevice} />
+      {cash.available && (
+        <div className="mb-5 inline-flex rounded-xl border border-line bg-card p-1" role="tablist" aria-label={t.PaymentMethod}>
+          {[['card', t.payCard], ['cash', t.payCash]].map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              role="tab"
+              aria-selected={method === value}
+              onClick={() => setMethod(value)}
+              className={`rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${method === value ? 'bg-gradient-brand text-white' : 'text-muted hover:text-fg'}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+      {method === 'cash' && cash.available ? (
+        <EasyKashPanel priceEgp={cash.priceEgp} />
+      ) : (
       <div className="grid gap-6 xl:grid-cols-5">
         <div className="card relative overflow-hidden p-6 xl:col-span-2">
           <div className="pointer-events-none absolute -end-16 -top-16 h-48 w-48 rounded-full bg-electric/20 blur-3xl" aria-hidden="true" />
@@ -166,6 +197,7 @@ export default function ActivateDevices() {
           </button>
         </form>
       </div>
+      )}
     </>
   );
 }

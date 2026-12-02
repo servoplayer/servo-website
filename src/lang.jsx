@@ -312,7 +312,7 @@ export const Lang = {
     resellerFullNamePlaceholder: "Your full name",
     resellerEmail: "Email address",
     resellerPhone: "WhatsApp / phone number",
-    resellerPhoneHint: "Include your country code, for example +971.",
+    resellerPhoneHint: "Include your country code, for example +20.",
     resellerCountry: "Country",
     resellerCountryPlaceholder: "Select your country",
     resellerCompany: "Company or business name",

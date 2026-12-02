@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Mail, MessageCircle, Phone } from "lucide-react";
+import { Mail, MessageCircle } from "lucide-react";
+import { TelegramIcon } from "../site/icons";
 import { useLanguage } from "../../contexts/LanguageContext";
 import { useSectionLink } from "../Navbar/Navbar";
 import { CONTACT, getJson, whatsappLink } from "../../lib/site";
@@ -108,16 +109,14 @@ export default function Footer() {
             </li>
             <li>
               <a href={whatsappLink(t.waGreeting)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-muted hover:text-electric">
-                <MessageCircle size={15} aria-hidden="true" /> WhatsApp
+                <MessageCircle size={15} aria-hidden="true" /> WhatsApp: <span dir="ltr">{CONTACT.whatsappHandle}</span>
               </a>
             </li>
-            {CONTACT.phones.map((p) => (
-              <li key={p.tel}>
-                <a href={`tel:${p.tel}`} className="inline-flex items-center gap-2 text-muted hover:text-electric" dir="ltr">
-                  <Phone size={15} aria-hidden="true" /> {p.display}
-                </a>
-              </li>
-            ))}
+            <li>
+              <a href={CONTACT.telegramUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-muted hover:text-electric" dir="ltr">
+                <TelegramIcon size={15} aria-hidden="true" /> Telegram: {CONTACT.telegramLabel}
+              </a>
+            </li>
           </ul>
         </div>
       </div>

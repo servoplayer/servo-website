@@ -9,6 +9,7 @@ import {
   KeyRound,
   LayoutDashboard,
   Lock,
+  Monitor,
   MonitorPlay,
   Rocket,
   Smartphone,
@@ -19,7 +20,11 @@ import {
 } from "lucide-react";
 import { useLanguage } from "../../contexts/LanguageContext";
 import Reveal, { SectionHeader } from "./Reveal";
+import { useState } from "react";
+import shotHome from "../../assets/Image/shot-home.webp";
 import shotMovies from "../../assets/Image/shot-movies.webp";
+import shotSort from "../../assets/Image/shot-series-sort.webp";
+import shotSettings from "../../assets/Image/shot-settings.webp";
 
 /* ---------------- Why SERVO ---------------- */
 const WHY = [
@@ -176,21 +181,87 @@ export function HowSection() {
   );
 }
 
+/* ---------------- Real app screenshots ---------------- */
+// Real captures of the SERVO Player TV app (no mockups). Shown at their own
+// aspect ratio inside a TV frame; nothing is cropped or stretched.
+const SHOTS = [
+  { key: "galleryHome", text: "galleryHomeText", src: shotHome, w: 1914, h: 1082 },
+  { key: "galleryMovies", text: "galleryMoviesText", src: shotMovies, w: 1908, h: 1094 },
+  { key: "gallerySort", text: "gallerySortText", src: shotSort, w: 1914, h: 1056 },
+  { key: "gallerySettings", text: "gallerySettingsText", src: shotSettings, w: 1914, h: 1042 },
+];
+
+export function ShowcaseSection() {
+  const { langValue: t } = useLanguage();
+  const [active, setActive] = useState(0);
+  const shot = SHOTS[active];
+  return (
+    <section id="showcase" className="section overflow-hidden border-t border-line/60">
+      <div className="bg-ambient pointer-events-none absolute inset-0 opacity-60" aria-hidden="true" />
+      <div className="container-site relative">
+        <SectionHeader eyebrow={t.galleryEyebrow} title={t.galleryHeading} subtitle={t.gallerySub} />
+        <div className="mt-12 grid items-center gap-8 lg:grid-cols-12">
+          <Reveal className="lg:col-span-8">
+            <div className="rounded-[1.4rem] border border-line-strong/70 bg-gradient-to-b from-surface-2 to-card p-2 shadow-[0_40px_120px_-40px_rgb(var(--electric)/0.5)] sm:p-2.5">
+              <div className="overflow-hidden rounded-[1rem] border border-line bg-black">
+                <img
+                  key={shot.src}
+                  src={shot.src}
+                  alt={t[shot.key]}
+                  width={shot.w}
+                  height={shot.h}
+                  loading="lazy"
+                  className="h-auto w-full animate-fade-up object-contain"
+                  style={{ aspectRatio: `${shot.w} / ${shot.h}` }}
+                />
+              </div>
+            </div>
+            <div className="mx-auto h-3 w-1/3 rounded-b-2xl bg-gradient-to-b from-line-strong to-transparent" aria-hidden="true" />
+          </Reveal>
+          <Reveal delay={100} className="lg:col-span-4">
+            <ul role="tablist" aria-label={t.galleryHeading} className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
+              {SHOTS.map((s, i) => (
+                <li key={s.key}>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={active === i}
+                    onClick={() => setActive(i)}
+                    className={`flex w-full gap-3 rounded-xl border p-3 text-start transition-colors ${
+                      active === i ? "border-electric/50 bg-electric/10" : "border-line bg-card/60 hover:border-line-strong"
+                    }`}
+                  >
+                    <img src={s.src} alt="" width="96" height="54" loading="lazy" className="h-[54px] w-24 shrink-0 rounded-md border border-line object-cover" />
+                    <span className="min-w-0">
+                      <span className={`block font-semibold ${active === i ? "text-fg" : "text-muted"}`}>{t[s.key]}</span>
+                      <span className="mt-0.5 block text-sm leading-snug text-muted">{t[s.text]}</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /* ---------------- Platforms ---------------- */
-// Only platforms with a published store app are "available"; the Android
-// builds exist but are not released yet (ServoPlayer/builds/README.txt).
+// Same list as the official SERVO Player site.
 const AVAILABLE = [
   { name: "Samsung Smart TV (Tizen)", icon: Tv },
   { name: "LG Smart TV (webOS)", icon: Tv },
-];
-const SOON = [
   { name: "Android Mobile", icon: Smartphone },
   { name: "Android TV / Google TV", icon: Tv },
   { name: "Sony Smart TV", icon: Tv },
   { name: "Amazon Fire TV", icon: Tv },
+];
+const SOON = [
   { name: "Roku", icon: Tv },
-  { name: "VIDAA", icon: Tv },
+  { name: "Microsoft", icon: Monitor },
   { name: "Windows", icon: MonitorPlay },
+  { name: "VIDAA", icon: Tv },
   { name: "iOS", icon: Smartphone },
 ];
 
@@ -200,27 +271,53 @@ export function PlatformsSection() {
     <section id="platforms" className="section">
       <div className="container-site">
         <SectionHeader eyebrow={t.platformsEyebrow} title={t.platformsHeading} />
-        <div className="mt-14 grid gap-6 lg:grid-cols-5">
-          <Reveal className="card relative overflow-hidden p-6 lg:col-span-2">
+
+        {/* Android: one app for the phone and the TV. */}
+        <Reveal className="card relative mt-12 overflow-hidden p-6 sm:p-8">
+          <div className="pointer-events-none absolute -end-24 -top-24 h-72 w-72 rounded-full bg-success/15 blur-3xl" aria-hidden="true" />
+          <div className="relative grid items-center gap-6 md:grid-cols-[1fr_auto]">
+            <div>
+              <p className="font-display text-2xl font-bold text-fg sm:text-3xl">{t.platformsLead}</p>
+              <p className="mt-2 max-w-2xl text-muted">{t.platformsLeadText}</p>
+            </div>
+            <div className="flex gap-3">
+              {[
+                { icon: Smartphone, label: t.platformsPhone },
+                { icon: Tv, label: t.platformsTv },
+              ].map((d) => (
+                <div key={d.label} className="flex w-36 flex-col items-center gap-2 rounded-2xl border border-success/30 bg-success/10 px-3 py-4 text-center">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-success/15 text-success">
+                    <d.icon size={26} aria-hidden="true" />
+                  </span>
+                  <span className="text-sm font-semibold text-fg">{d.label}</span>
+                  <span className="text-xs font-semibold uppercase tracking-wider text-success">{t.platformsAvailable}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </Reveal>
+
+        <div className="mt-6 grid gap-6 lg:grid-cols-5">
+          <Reveal className="card relative overflow-hidden p-6 lg:col-span-3">
             <div className="pointer-events-none absolute -end-16 -top-16 h-48 w-48 rounded-full bg-success/15 blur-3xl" aria-hidden="true" />
             <p className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-success">
               <CheckCircle2 size={16} aria-hidden="true" /> {t.platformsAvailable}
             </p>
-            <ul className="mt-5 space-y-3">
+            <ul className="mt-5 grid gap-3 sm:grid-cols-2">
               {AVAILABLE.map((p) => (
                 <li key={p.name} className="flex items-center gap-3 rounded-xl border border-success/30 bg-success/10 px-4 py-3.5 font-semibold text-fg">
-                  <p.icon size={20} className="text-success" aria-hidden="true" />
+                  <p.icon size={20} className="shrink-0 text-success" aria-hidden="true" />
                   {p.name}
                 </li>
               ))}
             </ul>
             <p className="mt-5 text-sm text-muted">{t.platformsStoreNote}</p>
           </Reveal>
-          <Reveal delay={100} className="card p-6 lg:col-span-3">
+          <Reveal delay={100} className="card p-6 lg:col-span-2">
             <p className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-muted">
               <Clock3 size={16} aria-hidden="true" /> {t.platformsSoon}
             </p>
-            <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <ul className="mt-5 grid gap-3">
               {SOON.map((p) => (
                 <li key={p.name} className="flex items-center gap-3 rounded-xl border border-line bg-surface-2/50 px-4 py-3 text-[15px] font-medium text-muted">
                   <p.icon size={18} aria-hidden="true" />
