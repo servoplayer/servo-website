@@ -55,7 +55,7 @@ export default function Hero() {
             {/* TV frame */}
             <div className="relative rounded-[1.6rem] border border-line-strong/70 bg-gradient-to-b from-surface-2 to-card p-2.5 shadow-[0_40px_120px_-40px_rgb(var(--electric)/0.55)]">
               <div className="overflow-hidden rounded-[1.1rem] border border-line bg-black">
-                <img src={shotHome} alt={t.heroShotAlt} className="aspect-video w-full object-cover" width="1914" height="1082" fetchpriority="high" />
+                <img src={shotHome} alt={t.heroShotAlt} className="aspect-video w-full object-cover" width="1260" height="719" fetchpriority="high" />
               </div>
             </div>
             <div className="mx-auto h-3 w-1/3 rounded-b-2xl bg-gradient-to-b from-line-strong to-transparent" aria-hidden="true" />

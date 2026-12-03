@@ -23,8 +23,8 @@ import Reveal, { SectionHeader } from "./Reveal";
 import { useState } from "react";
 import shotHome from "../../assets/Image/shot-home.webp";
 import shotMovies from "../../assets/Image/shot-movies.webp";
-import shotSort from "../../assets/Image/shot-series-sort.webp";
-import shotSettings from "../../assets/Image/shot-settings.webp";
+import shotSearch from "../../assets/Image/shot-search.webp";
+import shotTheme from "../../assets/Image/shot-home-theme.webp";
 
 /* ---------------- Why SERVO ---------------- */
 const WHY = [
@@ -185,10 +185,10 @@ export function HowSection() {
 // Real captures of the SERVO Player TV app (no mockups). Shown at their own
 // aspect ratio inside a TV frame; nothing is cropped or stretched.
 const SHOTS = [
-  { key: "galleryHome", text: "galleryHomeText", src: shotHome, w: 1914, h: 1082 },
-  { key: "galleryMovies", text: "galleryMoviesText", src: shotMovies, w: 1908, h: 1094 },
-  { key: "gallerySort", text: "gallerySortText", src: shotSort, w: 1914, h: 1056 },
-  { key: "gallerySettings", text: "gallerySettingsText", src: shotSettings, w: 1914, h: 1042 },
+  { key: "galleryHome", text: "galleryHomeText", src: shotHome, w: 1260, h: 719 },
+  { key: "gallerySearch", text: "gallerySearchText", src: shotSearch, w: 1279, h: 714 },
+  { key: "galleryMovies", text: "galleryMoviesText", src: shotMovies, w: 1269, h: 722 },
+  { key: "galleryTheme", text: "galleryThemeText", src: shotTheme, w: 1276, h: 727 },
 ];
 
 export function ShowcaseSection() {
